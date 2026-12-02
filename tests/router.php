@@ -1,0 +1,9 @@
+<?php
+// Run only with php -S 127.0.0.1:8019 -t public tests/router.php
+if(PHP_SAPI!=='cli-server') exit;
+$path=parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);
+if(in_array($path,['/assets/style.css','/assets/app.js','/assets/ensa-logo.jpg'],true)) return false;
+require __DIR__.'/../app/bootstrap.php';require __DIR__.'/SqliteTestDatabase.php';
+session_name('ensa_test');ini_set('session.use_strict_mode','1');session_set_cookie_params(['httponly'=>true,'samesite'=>'Lax','path'=>'/']);session_start();
+header('Cache-Control: no-store');header("Content-Security-Policy: default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+(new App\Core\Application(new SqliteTestDatabase()))->run();

@@ -1,0 +1,6 @@
+/config/database.php
+/storage/limits/
+/storage/documents/*
+!/storage/documents/.gitkeep
+/tests/*.sqlite
+/tests/__pycache__/

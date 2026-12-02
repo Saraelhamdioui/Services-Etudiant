@@ -1,0 +1,1 @@
+<section class="wrap error-page"><span class="icon-box"><?=icon('shield')?></span><h1><?=e($title)?></h1><p><?=e($message??'Vous ne pouvez pas accéder à cette page ou effectuer cette action.')?></p><a class="btn primary" href="<?=url()?>">Retour à l’accueil <?=icon('arrow')?></a></section>
