@@ -1,0 +1,6 @@
+<?php require __DIR__.'/_sidebar.php'; require __DIR__.'/_filters.php'; ?>
+<div class="table-card"><div class="table-heading"><h2>Demandes du service</h2><span class="pill neutral"><?=e($total)?> résultat(s)</span></div>
+<?php if(!$rows):?><div class="empty"><?=icon('file')?><h3>Aucune demande trouvée</h3><p><?=$params?'Aucune demande ne correspond aux critères de recherche.':'Aucune demande n’a encore été déposée pour votre service.'?></p></div><?php else:?>
+<div class="table-scroll"><table><thead><tr><th>Référence</th><th>Étudiant</th><th>Apogée</th><th>Document</th><th>Date de dépôt</th><th>Statut</th><th>Action</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><b><?=e(demande_reference((int)$r['id_demande'],$r['date_depot']))?></b></td><td><?=e($r['nom'].' '.$r['prenom'])?></td><td><?=e($r['numero_apogee'])?></td><td><?=e($r['document'])?></td><td><?=e(date_fr($r['date_depot']))?></td><td><span class="pill status-<?=e(strtolower($r['statut']))?>"><?=e($statusLabels[$r['statut']]??$r['statut'])?></span></td><td><a class="mini-btn" href="<?=url('agent-demande')?>&amp;id=<?=e($r['id_demande'])?>&amp;<?=e(http_build_query(['from'=>$from]+$params+($page>1?['p'=>$page]:[])))?>">Consulter</a></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></div>
+<?php require __DIR__.'/_pager.php'; ?>
+</section></div>
