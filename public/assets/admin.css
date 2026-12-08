@@ -1,0 +1,32 @@
+/* Espace SuperAdmin : filtres, pagination, fiches détail. Réutilise les variables de style.css. */
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:18px}
+.filters .field{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1 1 150px}
+.filters .field.wide{flex:2 1 240px}
+.filters label{font-size:12px;font-weight:700;margin:0}
+.filters select,.filters input:not([type=hidden]){width:100%;height:41px;border:1px solid #cbd8dd;border-radius:9px;padding:0 11px;background:#fdfefe;color:var(--ink);font:inherit;font-size:13px}
+.filters select:focus{border-color:var(--teal);outline:2px solid #b5ded7;outline-offset:1px}
+.actions-inline{display:flex;gap:8px;flex-wrap:wrap}
+.filters .btn{min-height:41px;padding:9px 16px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.pager nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pager a,.pager .current{min-width:34px;text-align:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-weight:650;color:var(--teal);background:#fff}
+.pager .current{background:var(--teal);border-color:var(--teal);color:#fff}
+.pager a:hover{background:#e6f2ef}
+.pager .gap{padding:0 2px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin-top:6px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
+.panel h2{font-size:16px;margin-bottom:14px}
+.panel p{font-size:13px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:10px 14px;font-size:13px;margin:0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.longtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;color:var(--ink);background:#f7fafa;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.progress-list{display:grid;gap:13px}
+.progress-row{display:grid;grid-template-columns:90px 1fr 36px;gap:10px;align-items:center;font-size:12px}
+.progress-row progress{width:100%;height:10px;accent-color:var(--teal)}
+.progress-row b{text-align:right}
+.td-wrap{white-space:normal;min-width:200px;max-width:360px}
+.status-envoyee{background:#e7f4ed;color:#176249}
+.status-echec{background:#ffebe8;color:#9c302b}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.kv{grid-template-columns:1fr;gap:3px 0}.kv dd{margin-bottom:9px}}

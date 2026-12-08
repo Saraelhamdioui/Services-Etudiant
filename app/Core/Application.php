@@ -1,6 +1,6 @@
 <?php
 namespace App\Core;
-use App\Controllers\{AuthController,StudentController,WorkspaceController,AgentAccountController};
+use App\Controllers\{AuthController,StudentController,WorkspaceController,AgentAccountController,AdminController};
 use App\Models\{CompteInterne,Etudiant,Agent};
 use App\Services\{AuthService,IdentityService,AuditService};
 final class Application {
@@ -17,11 +17,12 @@ final class Application {
         if(in_array($page,['student-demandes','student-reclamation','student-suivi'],true)){$student->verify($page);return;}
         if($page==='login'){$authController->login($user);return;}
         if($page==='logout'){$authController->logout($user);return;}
-        $routes=['agent'=>'dashboard','agent-demandes'=>'demandes','agent-historique'=>'historique','agent-reclamations'=>'reclamations','admin'=>'dashboard','admin-demandes'=>'demandes','admin-historique'=>'historique','admin-reclamations'=>'reclamations','admin-comptes'=>'comptes','admin-activites'=>'activites'];
+        $routes=['agent'=>'dashboard','agent-demandes'=>'demandes','agent-historique'=>'historique','agent-reclamations'=>'reclamations','admin'=>'dashboard','admin-demandes'=>'demandes','admin-historique'=>'historique','admin-reclamations'=>'reclamations','admin-comptes'=>'comptes','admin-activites'=>'activites','admin-demande'=>'demande','admin-reclamation'=>'reclamation'];
         if(isset($routes[$page])) {
             if(!$user)redirect('login'); $role=str_starts_with($page,'admin')?'ADMIN':'AGENT';
             if(!AuthService::allowed($user,$role)){http_response_code(403);view('shared/error',['title'=>'Accès non autorisé','user'=>$user]);return;}
             if($page==='admin-comptes'){(new AgentAccountController(new Agent($this->db),new AuditService($this->db)))->handle($user);return;}
+            if($role==='ADMIN'){(new AdminController($this->db))->show($user,$routes[$page]);return;}
             (new WorkspaceController($this->db))->show($user,$routes[$page]);return;
         }
         http_response_code(404);view('shared/error',['title'=>'Page introuvable','user'=>$user]);
