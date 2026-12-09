@@ -1,0 +1,102 @@
+﻿email,apogee,cin,nom,prenom,filiere,genre_fictif
+etudiant0@etu.uae.ac.ma,26000000,DEMO000,El Khatib,Mourad,GI1,M
+etudiant1@etu.uae.ac.ma,26000001,DEMO001,El Alami,Yasmine,GC1,F
+etudiant2@etu.uae.ac.ma,26000002,DEMO002,El Ghazi,Amr,GSTR1,M
+etudiant3@etu.uae.ac.ma,26000003,DEMO003,El Amrani,Ismail,GM1,M
+etudiant4@etu.uae.ac.ma,26000004,DEMO004,El Idrissi,Imane,SCM1,F
+etudiant5@etu.uae.ac.ma,26000005,DEMO005,El Fassi,Nassim,BDIA1,M
+etudiant6@etu.uae.ac.ma,26000006,DEMO006,El Bakkali,Adil,CSSE1,M
+etudiant7@etu.uae.ac.ma,26000007,DEMO007,El Kaddouri,Soukaina,GI2,F
+etudiant8@etu.uae.ac.ma,26000008,DEMO008,El Harrak,Nour,GC2,F
+etudiant9@etu.uae.ac.ma,26000009,DEMO009,El Hilali,Rayane,GSTR2,M
+etudiant10@etu.uae.ac.ma,26000010,DEMO010,El Khatib,Amjad,GM2,M
+etudiant11@etu.uae.ac.ma,26000011,DEMO011,Boukhari,Yacine,SCM2,M
+etudiant12@etu.uae.ac.ma,26000012,DEMO012,El Harrak,Badr,BDIA2,M
+etudiant13@etu.uae.ac.ma,26000013,DEMO013,El Bakkali,Taha,CSSE2,M
+etudiant14@etu.uae.ac.ma,26000014,DEMO014,El Khattabi,Ines,GI3,F
+etudiant15@etu.uae.ac.ma,26000015,DEMO015,El Harrak,Zakaria,GC3,M
+etudiant16@etu.uae.ac.ma,26000016,DEMO016,Benjelloun,Ahmed,GSTR3,M
+etudiant17@etu.uae.ac.ma,26000017,DEMO017,El Idrissi,Ayoub,GM3,M
+etudiant18@etu.uae.ac.ma,26000018,DEMO018,El Alami,Ziad,SCM3,M
+etudiant19@etu.uae.ac.ma,26000019,DEMO019,Skalli,Nasser,BDIA3,M
+etudiant20@etu.uae.ac.ma,26000020,DEMO020,El Bakkali,Ali,CSSE3,M
+etudiant21@etu.uae.ac.ma,26000021,DEMO021,Chraibi,Meryem,GI1,F
+etudiant22@etu.uae.ac.ma,26000022,DEMO022,El Omari,Fatima,GC1,F
+etudiant23@etu.uae.ac.ma,26000023,DEMO023,El Khattabi,Hakim,GSTR1,M
+etudiant24@etu.uae.ac.ma,26000024,DEMO024,Boukhari,Zineb,GM1,F
+etudiant25@etu.uae.ac.ma,26000025,DEMO025,El Omari,Assia,SCM1,F
+etudiant26@etu.uae.ac.ma,26000026,DEMO026,Ouazzani,Manal,BDIA1,F
+etudiant27@etu.uae.ac.ma,26000027,DEMO027,Benjelloun,Hiba,CSSE1,F
+etudiant28@etu.uae.ac.ma,26000028,DEMO028,El Azzouzi,Wiam,GI2,F
+etudiant29@etu.uae.ac.ma,26000029,DEMO029,Berrada,Anas,GC2,M
+etudiant30@etu.uae.ac.ma,26000030,DEMO030,El Ghazi,Younes,GSTR2,M
+etudiant31@etu.uae.ac.ma,26000031,DEMO031,El Harrak,Aziz,GM2,M
+etudiant32@etu.uae.ac.ma,26000032,DEMO032,El Hilali,Tarik,SCM2,M
+etudiant33@etu.uae.ac.ma,26000033,DEMO033,Chraibi,Mounir,BDIA2,M
+etudiant34@etu.uae.ac.ma,26000034,DEMO034,El Khatib,Idriss,CSSE2,M
+etudiant35@etu.uae.ac.ma,26000035,DEMO035,El Hamdi,Rania,GI3,F
+etudiant36@etu.uae.ac.ma,26000036,DEMO036,El Fassi,Nisrine,GC3,F
+etudiant37@etu.uae.ac.ma,26000037,DEMO037,El Omari,Adam,GSTR3,M
+etudiant38@etu.uae.ac.ma,26000038,DEMO038,El Amrani,Walid,GM3,M
+etudiant39@etu.uae.ac.ma,26000039,DEMO039,El Mansouri,Ritaj,SCM3,F
+etudiant40@etu.uae.ac.ma,26000040,DEMO040,El Amrani,Fouad,BDIA3,M
+etudiant41@etu.uae.ac.ma,26000041,DEMO041,El Omari,Rachid,CSSE3,M
+etudiant42@etu.uae.ac.ma,26000042,DEMO042,El Hachimi,Sara,GI1,F
+etudiant43@etu.uae.ac.ma,26000043,DEMO043,El Mansouri,Loubna,GC1,F
+etudiant44@etu.uae.ac.ma,26000044,DEMO044,El Khatib,Siham,GSTR1,F
+etudiant45@etu.uae.ac.ma,26000045,DEMO045,Azizi,Soufiane,GM1,M
+etudiant46@etu.uae.ac.ma,26000046,DEMO046,Tazi,Safae,SCM1,F
+etudiant47@etu.uae.ac.ma,26000047,DEMO047,El Idrissi,Lina,BDIA1,F
+etudiant48@etu.uae.ac.ma,26000048,DEMO048,El Hachimi,Oumaima,CSSE1,F
+etudiant49@etu.uae.ac.ma,26000049,DEMO049,El Ghazi,Reda,GI2,M
+etudiant50@etu.uae.ac.ma,26000050,DEMO050,Daoudi,Yassine,GC2,M
+etudiant51@etu.uae.ac.ma,26000051,DEMO051,El Fassi,Kawtar,GSTR2,F
+etudiant52@etu.uae.ac.ma,26000052,DEMO052,El Amrani,Nabil,GM2,M
+etudiant53@etu.uae.ac.ma,26000053,DEMO053,Skalli,Moad,SCM2,M
+etudiant54@etu.uae.ac.ma,26000054,DEMO054,El Harrak,Malak,BDIA2,F
+etudiant55@etu.uae.ac.ma,26000055,DEMO055,Benali,Houssam,CSSE2,M
+etudiant56@etu.uae.ac.ma,26000056,DEMO056,El Hachimi,Anouar,GI3,M
+etudiant57@etu.uae.ac.ma,26000057,DEMO057,El Haddad,Mohamed,GC3,M
+etudiant58@etu.uae.ac.ma,26000058,DEMO058,El Azzouzi,Hamza,GSTR3,M
+etudiant59@etu.uae.ac.ma,26000059,DEMO059,Benali,Abdelilah,GM3,M
+etudiant60@etu.uae.ac.ma,26000060,DEMO060,El Khattabi,Rayan,SCM3,M
+etudiant61@etu.uae.ac.ma,26000061,DEMO061,El Alami,Rihab,BDIA3,F
+etudiant62@etu.uae.ac.ma,26000062,DEMO062,El Mansouri,Hind,CSSE3,F
+etudiant63@etu.uae.ac.ma,26000063,DEMO063,El Hamdi,Lamia,GI1,F
+etudiant64@etu.uae.ac.ma,26000064,DEMO064,Amrani,Ikram,GC1,F
+etudiant65@etu.uae.ac.ma,26000065,DEMO065,Benali,Omar,GSTR1,M
+etudiant66@etu.uae.ac.ma,26000066,DEMO066,El Ouardi,Nada,GM1,F
+etudiant67@etu.uae.ac.ma,26000067,DEMO067,El Khattabi,Salim,SCM1,M
+etudiant68@etu.uae.ac.ma,26000068,DEMO068,El Hamdi,Ilyas,BDIA1,M
+etudiant69@etu.uae.ac.ma,26000069,DEMO069,El Jebari,Mehdi,CSSE1,M
+etudiant70@etu.uae.ac.ma,26000070,DEMO070,El Fassi,Amine,GI2,M
+etudiant71@etu.uae.ac.ma,26000071,DEMO071,El Kaddouri,Hana,GC2,F
+etudiant72@etu.uae.ac.ma,26000072,DEMO072,El Khatib,Othmane,GSTR2,M
+etudiant73@etu.uae.ac.ma,26000073,DEMO073,El Jebari,Doha,GM2,F
+etudiant74@etu.uae.ac.ma,26000074,DEMO074,El Amrani,Zayd,SCM2,M
+etudiant75@etu.uae.ac.ma,26000075,DEMO075,Chraibi,Jaouad,BDIA2,M
+etudiant76@etu.uae.ac.ma,26000076,DEMO076,El Jebari,Aya,CSSE2,F
+etudiant77@etu.uae.ac.ma,26000077,DEMO077,Berrada,Karim,GI3,M
+etudiant78@etu.uae.ac.ma,26000078,DEMO078,Alaoui,Amal,GC3,F
+etudiant79@etu.uae.ac.ma,26000079,DEMO079,Daoudi,Basma,GSTR3,F
+etudiant80@etu.uae.ac.ma,26000080,DEMO080,Daoudi,Chaimae,GM3,F
+etudiant81@etu.uae.ac.ma,26000081,DEMO081,Bennani,Ghita,SCM3,F
+etudiant82@etu.uae.ac.ma,26000082,DEMO082,Bennani,Hassan,BDIA3,M
+etudiant83@etu.uae.ac.ma,26000083,DEMO083,El Khattabi,Salma,CSSE3,F
+etudiant84@etu.uae.ac.ma,26000084,DEMO084,El Azzouzi,Mariam,GI1,F
+etudiant85@etu.uae.ac.ma,26000085,DEMO085,Skalli,Hicham,GC1,M
+etudiant86@etu.uae.ac.ma,26000086,DEMO086,El Ouardi,Achraf,GSTR1,M
+etudiant87@etu.uae.ac.ma,26000087,DEMO087,El Omari,Sami,GM1,M
+etudiant88@etu.uae.ac.ma,26000088,DEMO088,Skalli,Nizar,SCM1,M
+etudiant89@etu.uae.ac.ma,26000089,DEMO089,Tazi,Saad,BDIA1,M
+etudiant90@etu.uae.ac.ma,26000090,DEMO090,El Harrak,Bilal,CSSE1,M
+etudiant91@etu.uae.ac.ma,26000091,DEMO091,El Bakkali,Aymane,GI2,M
+etudiant92@etu.uae.ac.ma,26000092,DEMO092,Amrani,Said,GC2,M
+etudiant93@etu.uae.ac.ma,26000093,DEMO093,El Fassi,Khalid,GSTR2,M
+etudiant94@etu.uae.ac.ma,26000094,DEMO094,El Kaddouri,Amina,GM2,F
+etudiant95@etu.uae.ac.ma,26000095,DEMO095,Lahlou,Asmae,SCM2,F
+etudiant96@etu.uae.ac.ma,26000096,DEMO096,Benjelloun,Jalal,BDIA2,M
+etudiant97@etu.uae.ac.ma,26000097,DEMO097,El Mernissi,Imad,CSSE2,M
+etudiant98@etu.uae.ac.ma,26000098,DEMO098,El Bakkali,Marouane,GI3,M
+etudiant99@etu.uae.ac.ma,26000099,DEMO099,El Haddad,Youssef,GC3,M
+etudiant100@etu.uae.ac.ma,26000100,DEMO100,Berrada,Ibtissam,GSTR3,F
