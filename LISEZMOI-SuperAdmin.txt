@@ -1,0 +1,15 @@
+MODULE SUPERADMIN - SUPERVISION GLOBALE (uniquement ces fichiers)
+
+Contenu : 15 NOUVEAUX fichiers (aucun fichier existant n'est remplace) + le script appliquer-superadmin.php.
+
+1) Extraire l'archive A LA RACINE du projet (le dossier qui contient app, public, database...).
+2) Brancher le module (ajoute quelques lignes dans 4 fichiers partages, sans les ecraser) :
+       & C:\xampp\php\php.exe appliquer-superadmin.php
+   Le script peut etre relance sans danger. Si un fichier a trop change, il ne le modifie pas et l'indique.
+3) Supprimer le script : Remove-Item appliquer-superadmin.php   (ne pas le commiter)
+4) Verifier : git status --short   (4 fichiers modifies, 14 nouveaux)
+
+Pour annuler : git restore app/Core/Application.php app/Views/shared/workspace.php app/Services/AuditService.php tests/router.php
+puis supprimer les nouveaux fichiers (git clean -fd, apres avoir verifie avec git clean -nd).
+
+Documentation : docs/ADMIN.md

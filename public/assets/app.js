@@ -14,8 +14,10 @@ for (const form of document.querySelectorAll('form[data-confirm]')) {
 }
 // Espace étudiant : formulaires de demande dynamiques.
 document.documentElement.classList.add('js');
-const requestForm = document.querySelector('[data-request-form]');
-if (requestForm) {
+function initRequestForm(root = document) {
+  const requestForm = root.querySelector('[data-request-form]');
+  if (!requestForm || requestForm.dataset.initialized) return;
+  requestForm.dataset.initialized = '1';
   const radios = [...requestForm.querySelectorAll('input[name="type"]')];
   const groups = [...requestForm.querySelectorAll('[data-type-fields]')];
   const note = requestForm.querySelector('[data-service-note]');
@@ -90,6 +92,12 @@ if (requestForm) {
     if (invalid.length) { event.preventDefault(); invalid[0].focus(); return; }
     if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); }
   });
-  window.addEventListener('pageshow', () => { if (submit) { submit.disabled = false; submit.removeAttribute('aria-busy'); } });
+  if (submit) { submit.disabled = false; submit.removeAttribute('aria-busy'); }
   showType();
 }
+
+initRequestForm();
+window.addEventListener('pageshow', () => {
+  const submit = document.querySelector('[data-request-form] [data-submit]');
+  if (submit) { submit.disabled = false; submit.removeAttribute('aria-busy'); }
+});

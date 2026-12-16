@@ -1,0 +1,11 @@
+<?php use App\Core\AdminUi as U; $query=['compte'=>$filters['compte']?:'','action'=>$filters['action'],'du'=>$filters['du'],'au'=>$filters['au']]; ?>
+<form class="filters" method="get" action="/"><input type="hidden" name="page" value="admin-activites">
+<div class="field"><label for="compte">Compte</label><select id="compte" name="compte"><option value="">Tous les comptes</option><?php foreach($comptes as $c):?><option value="<?=e($c['id_compte'])?>" <?=$filters['compte']===(int)$c['id_compte']?'selected':''?>><?=e($c['login'])?></option><?php endforeach;?></select></div>
+<div class="field"><label for="action">Action</label><select id="action" name="action"><option value="">Toutes les actions</option><?php foreach($actions as $a):?><option value="<?=e($a)?>" <?=$filters['action']===$a?'selected':''?>><?=e(U::action($a))?></option><?php endforeach;?></select></div>
+<div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="<?=e($filters['du'])?>"></div>
+<div class="field"><label for="au">Au</label><input id="au" name="au" type="date" value="<?=e($filters['au'])?>"></div>
+<div class="actions-inline"><button class="btn primary" type="submit">Filtrer</button><a class="btn secondary" href="<?=U::link('admin-activites')?>">Réinitialiser</a></div></form>
+<div class="table-card"><div class="table-heading"><h2>Journal des activités</h2><span class="pill neutral">Non modifiable</span></div>
+<?php if(!$result['rows']):?><div class="empty"><?=icon('clock')?><h3>Aucune activité</h3><p>Aucune action ne correspond à ces critères.</p></div><?php else:?><div class="table-scroll"><table><thead><tr><th>Date</th><th>Compte</th><th>Action</th><th>Objet</th></tr></thead><tbody>
+<?php foreach($result['rows'] as $r):?><tr><td><?=e(U::date($r['date_action']))?></td><td><?=e(U::compte($r['login']))?><?php if(!empty($r['prenom'])):?> <small class="cell-sub"><?=e($r['prenom'].' '.$r['nom'])?></small><?php endif;?></td><td><?=e(U::action($r['action_code']))?></td><td><?=e(U::objet($r['objet_type'],$r['objet_id']))?></td></tr><?php endforeach;?>
+</tbody></table></div><?=U::pager('admin-activites',$query,$result['page'],$result['pages'],$result['total'],$result['perPage'])?><?php endif;?></div>

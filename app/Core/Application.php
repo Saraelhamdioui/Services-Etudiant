@@ -1,6 +1,6 @@
 <?php
 namespace App\Core;
-use App\Controllers\{AuthController,StudentController,StudentRequestController,WorkspaceController,AgentAccountController};
+use App\Controllers\{AuthController,StudentController,StudentRequestController,WorkspaceController,AgentAccountController,AdminController};
 use App\Models\{CompteInterne,Etudiant,Agent,Demande};
 use App\Services\{AuthService,IdentityService,AuditService,DemandeService,StudentTrust};
 final class Application {
@@ -15,7 +15,7 @@ final class Application {
         if($page==='home'){view('student/home',['title'=>'Accueil','user'=>$user]);return;}
         if($page==='student-logout'){$student->logout();return;}
         $complement=new \App\Controllers\ComplementController($this->db,new IdentityService(new Etudiant($this->db)));
-        if(in_array($page,['student-reclamation','student-suivi','student-document','agent-reclamations','admin-reclamations','agent-reclamation-repondre'],true)){$complement->handle($user,$page);return;}
+        if(in_array($page,['student-reclamation','student-suivi','student-document','agent-reclamations','agent-reclamation-repondre'],true)){$complement->handle($user,$page);return;}
         if($page==='student'){$student->index();return;}
         if($page==='student-access'){$student->access();return;}
         if($page==='verify'){$student->verify();return;}
@@ -29,11 +29,12 @@ final class Application {
         if($page==='login'){$authController->login($user);return;}
         if($page==='logout'){$authController->logout($user);return;}
         if(in_array($page,['agent','agent-demandes','agent-historique','agent-demande','agent-decision'],true)){ if(!$user)redirect('login'); if(!AuthService::allowed($user,'AGENT')){http_response_code(403);view('shared/error',['title'=>'Accès non autorisé','user'=>$user]);return;} (new \App\Controllers\AgentController($this->db))->handle($user,$page);return; } // Espace Agent (module Meryem)
-        $routes=['agent'=>'dashboard','agent-demandes'=>'demandes','agent-historique'=>'historique','agent-reclamations'=>'reclamations','admin'=>'dashboard','admin-demandes'=>'demandes','admin-historique'=>'historique','admin-reclamations'=>'reclamations','admin-comptes'=>'comptes','admin-activites'=>'activites'];
+        $routes=['agent'=>'dashboard','agent-demandes'=>'demandes','agent-historique'=>'historique','agent-reclamations'=>'reclamations','admin'=>'dashboard','admin-demandes'=>'demandes','admin-historique'=>'historique','admin-reclamations'=>'reclamations','admin-comptes'=>'comptes','admin-activites'=>'activites','admin-demande'=>'demande','admin-reclamation'=>'reclamation'];
         if(isset($routes[$page])) {
             if(!$user)redirect('login'); $role=str_starts_with($page,'admin')?'ADMIN':'AGENT';
             if(!AuthService::allowed($user,$role)){http_response_code(403);view('shared/error',['title'=>'Accès non autorisé','user'=>$user]);return;}
             if($page==='admin-comptes'){(new AgentAccountController(new Agent($this->db),new AuditService($this->db)))->handle($user);return;}
+            if($role==='ADMIN'){(new AdminController($this->db))->show($user,$routes[$page]);return;}
             (new WorkspaceController($this->db))->show($user,$routes[$page]);return;
         }
         http_response_code(404);view('shared/error',['title'=>'Page introuvable','user'=>$user]);

@@ -1,0 +1,19 @@
+/* Scoped styles: only the single-page student workspace is affected. */
+.student-space [hidden] { display:none !important; }
+.student-space .student-flow { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 24px; }
+.student-space .flow-step { display:flex; align-items:center; gap:8px; padding:9px 15px; border:1px solid var(--line); border-radius:12px; color:var(--muted); background:#fff; font-size:13px; font-weight:650; }
+.student-space .flow-step b { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--paper); }
+.student-space .flow-step.is-current { border-color:var(--teal); color:var(--teal); }
+.student-space .flow-step.is-current b,.student-space .flow-step.is-done b { background:var(--teal); color:#fff; }
+.student-space .identity-ok { display:flex; align-items:center; gap:8px; color:var(--teal); font-weight:700; white-space:nowrap; }
+.student-space .student-doc.is-selected { border:2px solid var(--teal); background:#eaf5f3; }
+.student-space .space-action-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.student-space .space-action { display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:10px; min-height:0; padding:18px; font:inherit; color:var(--ink); cursor:pointer; }
+.student-space .space-action small { color:var(--muted); line-height:1.45; }
+.student-space .space-action[aria-pressed="true"] { border:2px solid var(--teal); background:#eaf5f3; }
+.student-space [data-action-panel] { margin-top:28px; border-top:1px solid var(--line); }
+.student-space [data-action-panel] .wrap,.student-space [data-identity-panel] .wrap { width:100%; max-width:none; margin:0; padding:22px 0; }
+.student-space [data-action-panel] .verify-card,.student-space [data-action-panel] .request-card { max-width:900px; width:100%; margin:0 auto; }
+.student-space [data-action-panel] h1,.student-space [data-action-panel] h2,.student-space #actions-title,.student-space #documents-title { scroll-margin-top:24px; }
+.student-space [data-space-message] { margin-bottom:18px; }
+@media(max-width:650px) { .student-space .space-action-grid { grid-template-columns:1fr; } .student-space .flow-step { padding:7px 9px; font-size:12px; } }

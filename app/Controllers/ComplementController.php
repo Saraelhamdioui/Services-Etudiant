@@ -14,16 +14,19 @@ final class ComplementController {
   if($page==='agent-reclamation-repondre'&& !$admin){$this->reply($user);return;}
   http_response_code(404);view('shared/error',['title'=>'Page introuvable','user'=>$user]);
  }
+ private function selectedType():int { return (int)(filter_var($_GET['type']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:0); }
  private function studentForm(array $s):void {
-  $error='';$success='';$requests=$this->db->all("SELECT id_demande,document,date_depot,statut FROM v_demandes WHERE id_etudiant=? AND statut IN ('EN_ATTENTE','ACCEPTEE','REFUSEE','TRAITEE') ORDER BY date_depot DESC",[(int)$s['id_etudiant']]);
-  if($_SERVER['REQUEST_METHOD']==='POST')try{$id=$this->complaints->create((int)$s['id_etudiant'],(int)($_POST['id_demande']??0),input('objet'),input('motif'),input('description'));$success='Votre réclamation a été enregistrée. Référence REC-'.$id.'.';}catch(\Throwable $e){$error=$e instanceof \InvalidArgumentException||$e instanceof \RuntimeException?$e->getMessage():'Impossible d’enregistrer la réclamation.';}
-  view('student/reclamation-form',['title'=>'Déposer une réclamation','student'=>$s,'requests'=>$requests,'error'=>$error,'success'=>$success]);
+  $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
+  $error='';$success='';$requests=$this->db->all("SELECT id_demande,document,date_depot,statut FROM v_demandes WHERE id_etudiant=? AND statut IN ('EN_ATTENTE','ACCEPTEE','REFUSEE','TRAITEE') ".($type?' AND id_type_document=?':'')." ORDER BY date_depot DESC",$params);
+  if($_SERVER['REQUEST_METHOD']==='POST')try{if($type&&!in_array((int)($_POST['id_demande']??0),array_map('intval',array_column($requests,'id_demande')),true))throw new \InvalidArgumentException('Choisissez une demande correspondant au document sélectionné.');$id=$this->complaints->create((int)$s['id_etudiant'],(int)($_POST['id_demande']??0),input('objet'),input('motif'),input('description'));$success='Votre réclamation a été enregistrée. Référence REC-'.$id.'.';}catch(\Throwable $e){$error=$e instanceof \InvalidArgumentException||$e instanceof \RuntimeException?$e->getMessage():'Impossible d’enregistrer la réclamation.';}
+  view('student/reclamation-form',['title'=>'Déposer une réclamation','student'=>$s,'requests'=>$requests,'error'=>$error,'success'=>$success,'selectedType'=>$type]);
  }
  private function studentList(array $s):void {
-  $rows=$this->db->all('SELECT r.*,d.id_demande,t.libelle AS document,rr.texte_reponse,rr.date_reponse FROM reclamations r JOIN demandes d ON d.id_demande=r.id_demande JOIN types_documents t ON t.id_type_document=d.id_type_document LEFT JOIN reponses_reclamations rr ON rr.id_reclamation=r.id_reclamation WHERE d.id_etudiant=? ORDER BY r.date_depot DESC',[(int)$s['id_etudiant']]);
-  $documents=$this->db->all("SELECT d.id_demande,d.statut,t.libelle FROM demandes d JOIN types_documents t ON t.id_type_document=d.id_type_document WHERE d.id_etudiant=? AND d.statut IN ('ACCEPTEE','TRAITEE') ORDER BY d.date_depot DESC",[(int)$s['id_etudiant']]);
-  $notifications=$this->db->all('SELECT n.* FROM notifications n LEFT JOIN demandes d ON d.id_demande=n.id_demande LEFT JOIN reclamations r ON r.id_reclamation=n.id_reclamation LEFT JOIN demandes dr ON dr.id_demande=r.id_demande WHERE (d.id_etudiant=? OR dr.id_etudiant=?) ORDER BY n.id_notification DESC LIMIT 100',[(int)$s['id_etudiant'],(int)$s['id_etudiant']]);
-  view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'documents'=>$documents,'notifications'=>$notifications]);
+  $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
+  $rows=$this->db->all('SELECT r.*,d.id_demande,t.libelle AS document,rr.texte_reponse,rr.date_reponse FROM reclamations r JOIN demandes d ON d.id_demande=r.id_demande JOIN types_documents t ON t.id_type_document=d.id_type_document LEFT JOIN reponses_reclamations rr ON rr.id_reclamation=r.id_reclamation WHERE d.id_etudiant=?'.($type?' AND d.id_type_document=?':'').' ORDER BY r.date_depot DESC',$params);
+  $documents=$this->db->all("SELECT d.id_demande,d.statut,t.libelle FROM demandes d JOIN types_documents t ON t.id_type_document=d.id_type_document WHERE d.id_etudiant=? AND d.statut IN ('ACCEPTEE','TRAITEE') ".($type?' AND d.id_type_document=?':'')." ORDER BY d.date_depot DESC",$params);
+  $notifications=$this->db->all('SELECT n.* FROM notifications n LEFT JOIN demandes d ON d.id_demande=n.id_demande LEFT JOIN reclamations r ON r.id_reclamation=n.id_reclamation LEFT JOIN demandes dr ON dr.id_demande=r.id_demande WHERE (d.id_etudiant=? OR dr.id_etudiant=?)'.($type?' AND COALESCE(d.id_type_document,dr.id_type_document)=?':'').' ORDER BY n.id_notification DESC LIMIT 100',$type?[(int)$s['id_etudiant'],(int)$s['id_etudiant'],$type]:[(int)$s['id_etudiant'],(int)$s['id_etudiant']]);
+  view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'documents'=>$documents,'notifications'=>$notifications,'selectedType'=>$type]);
  }
  private function download(array $s):void {
   $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$id){http_response_code(400);return;}

@@ -7,13 +7,11 @@ final class StudentController {
     public function __construct(private IdentityService $identity,private Database $db) {}
     public function index():void {
         $student=$this->identity->currentStudent();
-        if(!$student) redirect('verify');
-        view('student/index',['title'=>'Espace étudiant','student'=>$student,'types'=>(new Demande($this->db))->types()]);
+         $this->renderSpace($student);
     }
     /** Une session active suffit ; sinon une nouvelle vérification est obligatoire. */
     public function access():void {
-        if($this->identity->currentStudent()) redirect('student');
-        redirect('verify');
+        redirect('student');
     }
     public function logout():void {
         StudentSession::logout();
@@ -34,11 +32,19 @@ final class StudentController {
                 else { StudentSession::remember($student); redirect('student'); }
             }
         } elseif($this->identity->currentStudent()) redirect('student');
+        if($page==='verify' && $_SERVER['REQUEST_METHOD']==='POST') { $this->renderSpace(null,$error); return; }
         $titles=['verify'=>'Vérifier votre identité','student-demandes'=>'Mes demandes','student-reclamation'=>'Réclamations','student-suivi'=>'Suivi des réclamations'];
         view('student/verify',['title'=>$titles[$page],'error'=>$error,'student'=>$student,'page'=>$page,'rows'=>$rows]);
     }
+    private function renderSpace(?array $student,string $error=''):void {
+        view('student/index',['title'=>'Espace étudiant','student'=>$student,'error'=>$error,'types'=>$student?(new Demande($this->db))->types():[]]);
+    }
     private function rowsFor(string $page,int $id):array {
-        if($page==='student-demandes'||$page==='student-reclamation') return $this->db->all('SELECT id_demande,document,statut,date_depot FROM v_demandes WHERE id_etudiant=? ORDER BY date_depot DESC',[$id]);
+        if($page==='student-demandes'||$page==='student-reclamation') {
+            $type=filter_var($_GET['type']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            $sql='SELECT id_demande,document,statut,date_depot FROM v_demandes WHERE id_etudiant=?';
+            return $this->db->all($sql.($type?' AND id_type_document=?':'').' ORDER BY date_depot DESC',$type?[$id,$type]:[$id]);
+        }
         if($page==='student-suivi') return $this->db->all('SELECT id_reclamation,objet,statut,date_depot FROM v_reclamations WHERE id_etudiant=? ORDER BY date_depot DESC',[$id]);
         return [];
     }
