@@ -38,8 +38,23 @@ final class StudentRequestController {
             foreach($fieldErrors as $code=>$message) $errors['champ_'.$code]=$message;
         }
         if($errors) { http_response_code(422); $this->render($student,$old,$errors,''); return; }
-        $_SESSION['depot_pending']=['etudiant'=>(int)$student['id_etudiant'],'filiere'=>$student['filiere'],'type'=>(int)$type['id_type_document'],'values'=>$values,'old'=>$old,'until'=>time()+900];
-        redirect('student-depot-recap');
+        // Envoi direct : la saisie vient d'être validée côté serveur, on enregistre sans étape intermédiaire.
+        $this->store($student,$type,$values,$this->inline());
+    }
+    /** Requête envoyée par la page étudiant (JavaScript) : la confirmation est renvoyée dans la même réponse, sans redirection. */
+    private function inline():bool { return ($_SERVER['HTTP_X_REQUESTED_WITH']??'')==='fetch'; }
+    /** Enregistre la demande (service issu du type, jamais du navigateur) puis affiche la confirmation. */
+    private function store(array $student,array $type,array $values,bool $inline):void {
+        $id=$this->demandes->create((int)$student['id_etudiant'],$type,$values);
+        unset($_SESSION['depot_pending']);
+        $_SESSION['depot_confirmation']=['id'=>$id,'etudiant'=>(int)$student['id_etudiant'],'filiere'=>$student['filiere'],'until'=>time()+900];
+        if(!$inline) redirect('student-depot-confirmation');
+        $this->showConfirmation($student,(int)$id);
+    }
+    private function showConfirmation(array $student,int $id):void {
+        $demande=$this->demandes->findForStudent($id,(int)$student['id_etudiant']);
+        if(!$demande) redirect('student-depot');
+        view('student/request-confirmation',['title'=>'Demande enregistrée','demande'=>$demande,'student'=>$student,'filiere'=>$student['filiere']]);
     }
     public function recap():void {
         [$student,$p]=$this->pending();
@@ -66,10 +81,7 @@ final class StudentRequestController {
         [$student,$p]=$this->pending();
         $type=$p?$this->demandes->findType((int)$p['type']):null;
         if(!$p||!$type) { unset($_SESSION['depot_pending']); redirect('student-depot'); }
-        $id=$this->demandes->create((int)$student['id_etudiant'],$type,$p['values']);
-        unset($_SESSION['depot_pending']);
-        $_SESSION['depot_confirmation']=['id'=>$id,'etudiant'=>(int)$student['id_etudiant'],'filiere'=>$student['filiere'],'until'=>time()+900];
-        redirect('student-depot-confirmation');
+        $this->store($student,$type,$p['values'],false);
     }
     /** Saisie en attente de confirmation, valable 15 min et uniquement pour l'étudiant dont la session est ouverte. */
     private function pending():array {

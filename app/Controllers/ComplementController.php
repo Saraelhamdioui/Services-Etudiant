@@ -8,7 +8,7 @@ final class ComplementController {
  public function handle(?array $user,string $page):void {
   if($page==='agent-reclamation-repondre' && $_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);view('shared/error',['title'=>'Méthode non autorisée','user'=>$user]);return;}
   if($page==='student-document' && $_SERVER['REQUEST_METHOD']!=='GET'){http_response_code(405);view('shared/error',['title'=>'Méthode non autorisée']);return;}
-  if(str_starts_with($page,'student-')){$student=$this->identity->currentStudent();if(!$student)redirect('verify');if($page==='student-reclamation'){$this->studentForm($student);return;}if($page==='student-suivi'){$this->studentList($student);return;}if($page==='student-document'){$this->download($student);return;}}
+  if(str_starts_with($page,'student-')){$student=$this->identity->currentStudent();if(!$student)redirect('verify');if($page==='student-demandes'){$this->studentRequests($student);return;}if($page==='student-reclamation'){$this->studentForm($student);return;}if($page==='student-suivi'){$this->studentList($student);return;}if($page==='student-document'){$this->download($student);return;}}
   if(!$user)redirect('login');$admin=($user['role_compte']??'')==='ADMIN';if(!$admin&&($user['role_compte']??'')!=='AGENT'){http_response_code(403);return;}
   if($page==='agent-reclamations'||$page==='admin-reclamations'){$this->staffList($user,$admin);return;}
   if($page==='agent-reclamation-repondre'&& !$admin){$this->reply($user);return;}
@@ -24,9 +24,15 @@ final class ComplementController {
  private function studentList(array $s):void {
   $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
   $rows=$this->db->all('SELECT r.*,d.id_demande,t.libelle AS document,rr.texte_reponse,rr.date_reponse FROM reclamations r JOIN demandes d ON d.id_demande=r.id_demande JOIN types_documents t ON t.id_type_document=d.id_type_document LEFT JOIN reponses_reclamations rr ON rr.id_reclamation=r.id_reclamation WHERE d.id_etudiant=?'.($type?' AND d.id_type_document=?':'').' ORDER BY r.date_depot DESC',$params);
-  $documents=$this->db->all("SELECT d.id_demande,d.statut,t.libelle FROM demandes d JOIN types_documents t ON t.id_type_document=d.id_type_document WHERE d.id_etudiant=? AND d.statut IN ('ACCEPTEE','TRAITEE') ".($type?' AND d.id_type_document=?':'')." ORDER BY d.date_depot DESC",$params);
-  $notifications=$this->db->all('SELECT n.* FROM notifications n LEFT JOIN demandes d ON d.id_demande=n.id_demande LEFT JOIN reclamations r ON r.id_reclamation=n.id_reclamation LEFT JOIN demandes dr ON dr.id_demande=r.id_demande WHERE (d.id_etudiant=? OR dr.id_etudiant=?)'.($type?' AND COALESCE(d.id_type_document,dr.id_type_document)=?':'').' ORDER BY n.id_notification DESC LIMIT 100',$type?[(int)$s['id_etudiant'],(int)$s['id_etudiant'],$type]:[(int)$s['id_etudiant'],(int)$s['id_etudiant']]);
-  view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'documents'=>$documents,'notifications'=>$notifications,'selectedType'=>$type]);
+  $notifications=$this->db->all('SELECT n.* FROM notifications n JOIN reclamations r ON r.id_reclamation=n.id_reclamation JOIN demandes dr ON dr.id_demande=r.id_demande WHERE dr.id_etudiant=?'.($type?' AND dr.id_type_document=?':'').' ORDER BY n.id_notification DESC LIMIT 100',$params);
+  view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'notifications'=>$notifications,'selectedType'=>$type]);
+ }
+ /** Suivi des demandes : statuts, PDF disponibles (demandes acceptées/traitées) et notifications liées aux demandes de l'étudiant connecté. */
+ private function studentRequests(array $s):void {
+  $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
+  $rows=$this->db->all('SELECT id_demande,document,service,statut,date_depot FROM v_demandes WHERE id_etudiant=?'.($type?' AND id_type_document=?':'').' ORDER BY date_depot DESC',$params);
+  $notifications=$this->db->all('SELECT n.* FROM notifications n JOIN demandes d ON d.id_demande=n.id_demande WHERE d.id_etudiant=?'.($type?' AND d.id_type_document=?':'').' ORDER BY n.id_notification DESC LIMIT 100',$params);
+  view('student/demandes',['title'=>'Suivi de mes demandes','student'=>$s,'rows'=>$rows,'notifications'=>$notifications]);
  }
  private function download(array $s):void {
   $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$id){http_response_code(400);return;}

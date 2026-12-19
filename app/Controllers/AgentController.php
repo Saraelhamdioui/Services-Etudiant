@@ -63,7 +63,7 @@ final class AgentController {
         $page = (int)(filter_var($_GET['p'] ?? 1, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]) ?: 1);
         $res = $this->model->search($this->sid, $f, $history, $page);
         $this->render($history ? 'historique' : 'demandes', $history ? 'Historique' : 'Demandes', $history ? 'historique' : 'demandes', $user, $res + [
-            'filters' => $f, 'errors' => $errors, 'types' => $this->model->types($this->sid),
+            'pageNum' => $res['page'], 'filters' => $f, 'errors' => $errors, 'types' => $this->model->types($this->sid),
             'route' => $history ? 'agent-historique' : 'agent-demandes',
             'from' => $history ? 'historique' : 'demandes',
             'params' => $this->params($f),

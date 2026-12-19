@@ -15,7 +15,7 @@ final class Application {
         if($page==='home'){view('student/home',['title'=>'Accueil','user'=>$user]);return;}
         if($page==='student-logout'){$student->logout();return;}
         $complement=new \App\Controllers\ComplementController($this->db,new IdentityService(new Etudiant($this->db)));
-        if(in_array($page,['student-reclamation','student-suivi','student-document','agent-reclamations','agent-reclamation-repondre'],true)){$complement->handle($user,$page);return;}
+        if(in_array($page,['student-demandes','student-reclamation','student-suivi','student-document','agent-reclamations','agent-reclamation-repondre'],true)){$complement->handle($user,$page);return;}
         if($page==='student'){$student->index();return;}
         if($page==='student-access'){$student->access();return;}
         if($page==='verify'){$student->verify();return;}

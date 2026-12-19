@@ -3,13 +3,12 @@
 (() => {
   const main = document.getElementById('content');
   if (!main || !main.querySelector('[data-student-shell]')) return;
-  let selected = null, busy = false, expiryTimer;
+  let busy = false, expiryTimer;
   const shell = () => main.querySelector('[data-student-shell]');
   const panel = () => shell().querySelector('[data-action-panel]');
-  const route = (page, type = selected?.id) => {
+  const route = page => {
     const url = new URL('/', location.origin);
     url.searchParams.set('page', page);
-    if (type) url.searchParams.set('type', type);
     return url;
   };
   const message = (text = '', error = false) => {
@@ -18,10 +17,10 @@
   };
   const steps = () => {
     const identified = shell().dataset.identified === '1';
-    const current = !identified ? 'identity' : selected ? 'action' : 'document';
+    const current = identified ? 'action' : 'identity';
     for (const el of shell().querySelectorAll('[data-step]')) {
       el.classList.toggle('is-current', el.dataset.step === current);
-      el.classList.toggle('is-done', identified && (el.dataset.step === 'identity' || (selected && el.dataset.step === 'document')));
+      el.classList.toggle('is-done', identified && el.dataset.step === 'identity');
       if (el.dataset.step === current) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
     }
   };
@@ -55,7 +54,7 @@
     const check = async () => {
       if (busy) { expiryTimer = setTimeout(check,1000); return; }
       await run(async () => {
-        const fresh = await read(route('student', null));
+        const fresh = await read(route('student'));
         if (fresh.doc.querySelector('[data-student-shell]')?.dataset.identified !== '1') {
           replaceShell(fresh.doc, 'Votre session a expiré. Veuillez renseigner à nouveau vos informations.');
         }
@@ -69,43 +68,26 @@
     if (!next) throw new Error('Impossible de charger l’espace étudiant.');
     const header = doc.querySelector('.topbar');
     if (header) document.querySelector('.topbar').replaceWith(document.importNode(header,true));
-    main.replaceChildren(document.importNode(next,true)); selected = null;
+    main.replaceChildren(document.importNode(next,true));
     message(notice); steps(); scheduleExpiry(); syncIdentityKeys();
   };
-  const restoreSpace = async notice => replaceShell((await read(route('student',null))).doc,notice);
-  const selectDocument = link => {
-    selected = {id:link.dataset.document,label:link.dataset.label};
-    for (const card of shell().querySelectorAll('[data-document]')) {
-      card.classList.toggle('is-selected', card === link);
-      if (card === link) card.setAttribute('aria-current','true'); else card.removeAttribute('aria-current');
-    }
-    const actions = shell().querySelector('[data-action-section]');
-    actions.hidden = false; actions.querySelector('[data-selected-label]').textContent = selected.label;
-    for (const btn of actions.querySelectorAll('[data-action]')) btn.setAttribute('aria-pressed','false');
-    panel().replaceChildren(); panel().hidden = true; message(); steps(); focusSection(actions.querySelector('h2'));
-  };
+  const restoreSpace = async notice => replaceShell((await read(route('student'))).doc,notice);
   const renderResponse = async ({doc,page,response}) => {
     const next = doc.querySelector('[data-student-shell]');
     if (page === 'verify') { replaceShell(doc, 'Votre session a expiré. Veuillez renseigner à nouveau vos informations.'); return; }
     if (next) {
       replaceShell(doc);
-      if (next.dataset.identified === '1') focusSection(shell().querySelector('#documents-title'));
+      if (next.dataset.identified === '1') focusSection(shell().querySelector('#actions-title'));
       return;
     }
     if (response.status === 403 && !doc.querySelector('.student-session-form')) {
       await restoreSpace('Votre session a expiré. Veuillez renseigner à nouveau vos informations.'); return;
     }
-    if (response.status === 403) { await restoreSpace('Votre formulaire a expiré. Sélectionnez à nouveau votre document.'); return; }
+    if (response.status === 403) { await restoreSpace('Votre formulaire a expiré. Sélectionnez à nouveau votre démarche.'); return; }
     const target = panel();
     if (!target) throw new Error('Impossible de charger cette démarche.');
     target.replaceChildren(...Array.from(doc.querySelector('#content').childNodes, node => document.importNode(node,true)));
     target.hidden = false;
-    // Keep the selected document, without presenting the document picker again.
-    const form = target.querySelector('[data-request-form]');
-    if (form && selected) {
-      const radio = Array.from(form.querySelectorAll('input[name="type"]')).find(r => r.value === selected.id);
-      if (radio) { radio.checked = true; form.querySelector('.type-grid').hidden = true; }
-    }
     if (typeof initRequestForm === 'function') initRequestForm(target);
     const title = target.querySelector('h1,h2');
     if (title) { title.tabIndex = -1; focusSection(title); }
@@ -120,8 +102,8 @@
     link.download = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || 'document.pdf';
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(objectUrl),30000);
   };
-  // ---- Identification automatique : plus de bouton, les documents apparaissent sous le formulaire ----
-  const IDLE_STATUS = 'Vos documents s’afficheront dès que les trois champs seront remplis.';
+  // ---- Identification automatique : plus de bouton, les 4 démarches apparaissent sous le formulaire ----
+  const IDLE_STATUS = 'Vos démarches s’afficheront dès que les trois champs seront remplis.';
   let idTimer, okKey = null, failedKey = null;
   const idForm = () => shell().querySelector('[data-identity-form]');
   const keyOf = f => [f.elements.email.value.trim().toLowerCase(), f.elements.apogee.value.trim(), f.elements.cin.value.trim().toUpperCase()].join('|');
@@ -140,7 +122,7 @@
   const hideResults = () => {
     const box = shell().querySelector('[data-student-results]');
     if (box && !box.hidden) { box.hidden = true; box.replaceChildren(); }
-    shell().dataset.identified = '0'; selected = null; okKey = null; steps();
+    shell().dataset.identified = '0'; okKey = null; steps();
   };
   const applyIdentity = (doc, key) => {
     const next = doc.querySelector('[data-student-shell]');
@@ -155,15 +137,14 @@
     const results = s.querySelector('[data-student-results]'), fresh = next.querySelector('[data-student-results]');
     copy(fresh, results); results.hidden = fresh.hidden;
     s.dataset.identified = next.dataset.identified; s.dataset.sessionUntil = next.dataset.sessionUntil;
-    selected = null; steps(); scheduleExpiry();
+    steps(); scheduleExpiry();
     if (next.dataset.identified === '1') {
       okKey = key; failedKey = null;
-      const count = results.querySelectorAll('[data-document]').length;
-      setStatus('Identité vérifiée. ' + (count ? count + ' document' + (count > 1 ? 's' : '') + ' disponible' + (count > 1 ? 's' : '') + ' ci-dessous.' : 'Aucun document disponible pour le moment.'), 'ok');
+      setStatus('Identité vérifiée. Choisissez une démarche ci-dessous.', 'ok');
       results.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'nearest'});
     } else {
       okKey = null; failedKey = key;
-      setStatus('Vérifiez vos informations pour afficher vos documents.', 'error');
+      setStatus('Vérifiez vos informations pour afficher vos démarches.', 'error');
     }
   };
   const verifyIdentity = () => run(async () => {
@@ -195,10 +176,9 @@
   });
   const markAction = page => { for (const btn of shell().querySelectorAll('[data-action]')) btn.setAttribute('aria-pressed',String(btn.dataset.action === page)); };
   main.addEventListener('click',event => {
-    const card = event.target.closest('[data-document]'), action = event.target.closest('[data-action]');
-    if (card) { event.preventDefault(); if (!busy) selectDocument(card); return; }
+    const action = event.target.closest('[data-action]');
     if (action) {
-      event.preventDefault(); if (busy || !selected) return;
+      event.preventDefault(); if (busy) return;
       markAction(action.dataset.action); panel().replaceChildren(); panel().hidden=false;
       run(() => load(route(action.dataset.action))); return;
     }
@@ -209,7 +189,6 @@
     event.preventDefault(); if (busy) return;
     if (page === 'student') { panel().replaceChildren(); panel().hidden=true; markAction(''); focusSection(shell().querySelector('#actions-title')); return; }
     if (page === 'student-document') { run(() => download(url)); return; }
-    if (selected) url.searchParams.set('type',selected.id);
     markAction(page); run(() => load(url));
   });
   // Delegated submit also handles forms inserted after identification.
@@ -220,9 +199,10 @@
     const url = new URL(form.action), page = url.searchParams.get('page');
     if (url.origin !== location.origin || !['student-depot','student-reclamation','student-logout'].includes(page)) return;
     event.preventDefault(); if (busy) return;
-    if (selected && page === 'student-reclamation') url.searchParams.set('type',selected.id);
     const data = new FormData(form);
-    run(() => load(url,{method:'POST',body:data}));
+    const options = {method:'POST',body:data};
+    if (page === 'student-depot') options.headers = {'X-Requested-With':'fetch'};
+    run(() => load(url,options));
   });
   steps(); scheduleExpiry(); syncIdentityKeys();
 })();
