@@ -12,7 +12,7 @@ final class Application {
         if($method==='POST' && (!is_string($_POST['csrf']??null)||!hash_equals(csrf(),$_POST['csrf']))) { http_response_code(403); view('shared/error',['title'=>'Session de formulaire expirée']); return; }
         (new StudentTrust($this->db))->forget();
         $authController=new AuthController($auth,new AuditService($this->db)); $student=new StudentController(new IdentityService(new Etudiant($this->db)),$this->db);
-        if($page==='home'){view('student/home',['title'=>'Accueil','user'=>$user]);return;}
+        if($page==='home'){$student->index();return;}
         if($page==='student-logout'){$student->logout();return;}
         $complement=new \App\Controllers\ComplementController($this->db,new IdentityService(new Etudiant($this->db)));
         if(in_array($page,['student-demandes','student-reclamation','student-suivi','student-document','agent-reclamations','agent-reclamation-repondre'],true)){$complement->handle($user,$page);return;}

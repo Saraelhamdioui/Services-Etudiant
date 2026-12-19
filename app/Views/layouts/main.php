@@ -2,7 +2,8 @@
 $studentSession = \App\Services\StudentSession::current();
 
 $page = is_string($_GET['page'] ?? null) ? $_GET['page'] : 'home';
-$isStudentSpace = $page === 'student' || $page === 'verify' || str_starts_with($page, 'student-');
+$isPublicPortal = str_starts_with($template, 'student/');
+$isStudentSpace = $isPublicPortal;
 
 $isInternalSpace = (
     $page === 'login'
@@ -31,7 +32,7 @@ $isInternalSpace = (
     <?php endif; ?>
 </head>
 
-<body>
+<body<?= $isPublicPortal ? ' class="portal-public"' : '' ?>>
 
     <a class="skip" href="#content">Aller au contenu</a>
 
@@ -62,33 +63,15 @@ $isInternalSpace = (
 
         <nav aria-label="Navigation principale">
 
-            <!-- Accueil accessible à tous -->
-            <a class="home-link" href="<?=url()?>">
-                <?=icon('home')?> Accueil
-            </a>
+            <a class="home-link" href="<?=url()?>"><?=icon('home')?> Accueil</a>
 
-            <!-- Espace étudiant masqué dans l'espace administratif -->
-            <?php if (!$isInternalSpace): ?>
-
-                <a href="<?=url('student')?>">
-                    Espace étudiant
-                </a>
-
-            <?php endif; ?>
-
-            <!-- Espace interne masqué pour les étudiants identifiés -->
-            <?php if ((!$studentSession && !$isStudentSpace) || $isInternalSpace): ?>
-
+            <?php if ((!$studentSession && (in_array($page, ['home', 'student', 'verify'], true) || !$isStudentSpace)) || $isInternalSpace): ?>
                 <a class="nav-button"
                    href="<?=url(isset($user) && $user ? ($user['role_compte'] === 'ADMIN' ? 'admin' : 'agent') : 'login')?>">
-
-                    <?=icon('lock')?> Espace interne
-
+                    <?=icon('lock')?> Personnel administratif
                 </a>
-
             <?php endif; ?>
 
-            <!-- Déconnexion uniquement dans l'espace étudiant -->
             <?php if ($studentSession && !$isInternalSpace): ?>
 
                 <form class="student-session-form"
@@ -99,9 +82,9 @@ $isInternalSpace = (
 
                     <button type="submit"
                             class="nav-button student-logout"
-                            aria-label="Quitter mon espace étudiant">
+                            aria-label="Effacer mon identification">
 
-                        <?=icon('logout')?> Quitter mon espace
+                        <?=icon('logout')?> Terminer ma visite
 
                         <span class="student-logout-name">
                             (<?=e($studentSession['prenom'])?>)

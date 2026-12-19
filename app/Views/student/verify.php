@@ -1,20 +1,20 @@
 <section class="wrap verify-wrap">
-    <a class="backlink" href="<?=url($page==='verify'?'home':'student')?>"><?=$page==='verify'?'← Retour à l’accueil':'← Retour à l’espace étudiant'?></a>
+    <a class="backlink" href="<?=url($page==='verify'?'home':'student')?>"><?=$page==='verify'?'← Retour à l’accueil':'← Retour aux démarches'?></a>
     <div class="verify-card">
         <span class="icon-box"><?=icon($page==='verify'?'shield':'file')?></span>
-        <span class="eyebrow"><?=$page==='verify'?'IDENTIFICATION ÉTUDIANT':'ESPACE ÉTUDIANT'?></span>
-        <h1><?=e($page==='verify'?'Bienvenue dans votre espace étudiant':$title)?>.</h1>
+        <span class="eyebrow"><?=$page==='verify'?'IDENTIFICATION':'ESPACE ÉTUDIANT'?></span>
+        <h1><?=e($page==='verify'?'Identifiez-vous':$title)?>.</h1>
         <?php if($page==='verify'):?>
-            <p>Renseignez vos informations : vos démarches s’affichent automatiquement juste en dessous.</p>
+            <p>Saisissez vos informations universitaires pour commencer.</p>
             <div data-identity-feedback aria-live="polite"><?php if($error):?><div class="alert error" role="alert" data-identity-error><?=e($error)?></div><?php endif;?></div>
             <form method="post" action="<?=url('verify')?>" data-identity-form autocomplete="off" novalidate><?=csrf_field()?>
                 <label for="email">Adresse e-mail universitaire</label>
-                <input id="email" name="email" type="email" placeholder="Votre adresse universitaire" maxlength="190" autocomplete="email" value="<?=e($student['email']??'')?>" required>
+                <input id="email" name="email" type="email" placeholder="prenom.nom@etu.uae.ac.ma" maxlength="190" autocomplete="email" value="<?=e($student['email']??'')?>" required>
                 <div class="form-grid">
-                    <div><label for="apogee">Numéro Apogée</label><input id="apogee" name="apogee" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="<?=e($student['numero_apogee']??'')?>" required></div>
-                    <div><label for="cin">CIN</label><input id="cin" name="cin" pattern="[A-Za-z0-9]{2,20}" maxlength="20" value="<?=e($student['cin']??'')?>" required></div>
+                    <div><label for="apogee">Numéro Apogée</label><input id="apogee" name="apogee" placeholder="Ex. 26000000" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="<?=e($student['numero_apogee']??'')?>" required></div>
+                    <div><label for="cin">CIN</label><input id="cin" name="cin" placeholder="Votre numéro de CIN" pattern="[A-Za-z0-9]{2,20}" maxlength="20" value="<?=e($student['cin']??'')?>" required></div>
                 </div>
-                <p class="identity-status" data-identity-status role="status"><?=$student?'Identité vérifiée. Choisissez une démarche ci-dessous.':'Vos démarches s’afficheront dès que les trois champs seront remplis.'?></p>
+                <p class="identity-status" data-identity-status role="status"><?=$student?'Identité vérifiée. Choisissez une démarche ci-dessous.':'Les démarches se déverrouillent automatiquement.'?></p>
             </form>
         <?php else:?>
             <div class="student-results">

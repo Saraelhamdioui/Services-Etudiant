@@ -6,7 +6,7 @@ $yearOptions=array_column($annees??[],'libelle');
 $advisorOptions=array_column($encadrants??[],'nom');
 $currentYear=(string)($anneeCourante['libelle']??'');
 ?>
-<section class="wrap request-wrap"><a class="backlink" href="<?=url('student')?>">← Retour à l’espace étudiant</a><div class="request-card"><span class="icon-box"><?=icon('file')?></span><span class="eyebrow">ESPACE ÉTUDIANT / NOUVELLE DEMANDE</span><h1>Déposer une demande.</h1><p class="request-intro">Choisissez le document souhaité et renseignez les informations nécessaires. La demande est transmise automatiquement au service compétent.</p>
+<section class="wrap request-wrap"><a class="backlink" href="<?=url('student')?>">← Retour aux démarches</a><div class="request-card"><span class="icon-box"><?=icon('file')?></span><span class="eyebrow">NOUVELLE DEMANDE</span><h1>Déposer une demande.</h1><p class="request-intro">Choisissez le document souhaité et renseignez les informations nécessaires. La demande est transmise automatiquement au service compétent.</p>
 <?php if($general):?><div class="alert error" role="alert"><?=e($general)?></div><?php elseif($errors):?><div class="alert error" role="alert">Veuillez corriger les champs signalés avant d’envoyer votre demande.</div><?php endif;?>
 <form method="post" action="<?=url('student-depot')?>" data-request-form novalidate><?=csrf_field()?>
 <fieldset class="request-step"><legend><span class="step-num">1</span> Document souhaité</legend>

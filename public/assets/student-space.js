@@ -65,7 +65,7 @@
   };
   const replaceShell = (doc, notice = '') => {
     const next = doc.querySelector('[data-student-shell]');
-    if (!next) throw new Error('Impossible de charger l’espace étudiant.');
+    if (!next) throw new Error('Impossible de charger vos démarches.');
     const header = doc.querySelector('.topbar');
     if (header) document.querySelector('.topbar').replaceWith(document.importNode(header,true));
     main.replaceChildren(document.importNode(next,true));
@@ -103,7 +103,7 @@
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(objectUrl),30000);
   };
   // ---- Identification automatique : plus de bouton, les 4 démarches apparaissent sous le formulaire ----
-  const IDLE_STATUS = 'Vos démarches s’afficheront dès que les trois champs seront remplis.';
+  const IDLE_STATUS = 'Les démarches se déverrouillent automatiquement.';
   let idTimer, okKey = null, failedKey = null;
   const idForm = () => shell().querySelector('[data-identity-form]');
   const keyOf = f => [f.elements.email.value.trim().toLowerCase(), f.elements.apogee.value.trim(), f.elements.cin.value.trim().toUpperCase()].join('|');
@@ -126,7 +126,7 @@
   };
   const applyIdentity = (doc, key) => {
     const next = doc.querySelector('[data-student-shell]');
-    if (!next) throw new Error('Impossible de charger l’espace étudiant.');
+    if (!next) throw new Error('Impossible de charger vos démarches.');
     const header = doc.querySelector('.topbar');
     if (header) document.querySelector('.topbar').replaceWith(document.importNode(header,true));
     const s = shell(), f = idForm();
