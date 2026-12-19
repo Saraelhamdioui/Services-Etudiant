@@ -32,7 +32,7 @@ final class StudentController {
                 else { StudentSession::remember($student); redirect('student'); }
             }
         } elseif($this->identity->currentStudent()) redirect('student');
-        if($page==='verify' && $_SERVER['REQUEST_METHOD']==='POST') { $this->renderSpace(null,$error); return; }
+        if($page==='verify') { $this->renderSpace(null,$error); return; }
         $titles=['verify'=>'Vérifier votre identité','student-demandes'=>'Mes demandes','student-reclamation'=>'Réclamations','student-suivi'=>'Suivi des réclamations'];
         view('student/verify',['title'=>$titles[$page],'error'=>$error,'student'=>$student,'page'=>$page,'rows'=>$rows]);
     }

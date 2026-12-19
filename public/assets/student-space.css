@@ -17,3 +17,16 @@
 .student-space [data-action-panel] h1,.student-space [data-action-panel] h2,.student-space #actions-title,.student-space #documents-title { scroll-margin-top:24px; }
 .student-space [data-space-message] { margin-bottom:18px; }
 @media(max-width:650px) { .student-space .space-action-grid { grid-template-columns:1fr; } .student-space .flow-step { padding:7px 9px; font-size:12px; } }
+/* Identification automatique : retour d'état sous le formulaire et apparition des documents. */
+.student-space .identity-status { margin:14px 0 0; font-size:13px; font-weight:600; color:var(--muted); display:flex; align-items:center; gap:8px; min-height:20px; }
+.student-space .identity-status::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--line); flex:none; }
+.student-space .identity-status.is-busy::before { background:var(--gold); animation:identity-pulse 1s ease-in-out infinite; }
+.student-space .identity-status.is-ok { color:var(--teal); }
+.student-space .identity-status.is-ok::before { background:var(--teal); }
+.student-space .identity-status.is-error { color:#a3392f; }
+.student-space .identity-status.is-error::before { background:#d9776f; }
+.student-space [data-identity-feedback]:empty { display:none; }
+.student-space [data-student-results] { margin-top:28px; animation:identity-reveal .35s ease both; }
+@keyframes identity-pulse { 50% { opacity:.3; } }
+@keyframes identity-reveal { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .student-space [data-student-results],.student-space .identity-status.is-busy::before { animation:none; } }

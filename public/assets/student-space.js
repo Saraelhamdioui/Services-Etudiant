@@ -57,7 +57,7 @@
       await run(async () => {
         const fresh = await read(route('student', null));
         if (fresh.doc.querySelector('[data-student-shell]')?.dataset.identified !== '1') {
-          replaceShell(fresh.doc, 'Votre session a expiré. Veuillez vous identifier à nouveau.');
+          replaceShell(fresh.doc, 'Votre session a expiré. Veuillez renseigner à nouveau vos informations.');
         }
       });
       if (shell().dataset.identified === '1') expiryTimer = setTimeout(check, 5000);
@@ -70,7 +70,7 @@
     const header = doc.querySelector('.topbar');
     if (header) document.querySelector('.topbar').replaceWith(document.importNode(header,true));
     main.replaceChildren(document.importNode(next,true)); selected = null;
-    message(notice); steps(); scheduleExpiry();
+    message(notice); steps(); scheduleExpiry(); syncIdentityKeys();
   };
   const restoreSpace = async notice => replaceShell((await read(route('student',null))).doc,notice);
   const selectDocument = link => {
@@ -86,13 +86,14 @@
   };
   const renderResponse = async ({doc,page,response}) => {
     const next = doc.querySelector('[data-student-shell]');
+    if (page === 'verify') { replaceShell(doc, 'Votre session a expiré. Veuillez renseigner à nouveau vos informations.'); return; }
     if (next) {
       replaceShell(doc);
       if (next.dataset.identified === '1') focusSection(shell().querySelector('#documents-title'));
       return;
     }
-    if (page === 'verify' || (response.status === 403 && !doc.querySelector('.student-session-form'))) {
-      await restoreSpace('Votre session a expiré. Veuillez vous identifier à nouveau.'); return;
+    if (response.status === 403 && !doc.querySelector('.student-session-form')) {
+      await restoreSpace('Votre session a expiré. Veuillez renseigner à nouveau vos informations.'); return;
     }
     if (response.status === 403) { await restoreSpace('Votre formulaire a expiré. Sélectionnez à nouveau votre document.'); return; }
     const target = panel();
@@ -112,13 +113,86 @@
   const load = async (url,options={}) => renderResponse(await read(url,options));
   const download = async url => {
     const response = await fetch(url,{credentials:'same-origin',cache:'no-store'});
-    if (new URL(response.url).searchParams.get('page') === 'verify') { await restoreSpace('Votre session a expiré. Veuillez vous identifier à nouveau.'); return; }
+    if (new URL(response.url).searchParams.get('page') === 'verify') { await restoreSpace('Votre session a expiré. Veuillez renseigner à nouveau vos informations.'); return; }
     if (!response.ok || !response.headers.get('Content-Type')?.includes('application/pdf')) throw new Error('Ce document PDF est indisponible.');
     const objectUrl = URL.createObjectURL(await response.blob());
     const link = document.createElement('a'); link.href = objectUrl;
     link.download = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || 'document.pdf';
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(objectUrl),30000);
   };
+  // ---- Identification automatique : plus de bouton, les documents apparaissent sous le formulaire ----
+  const IDLE_STATUS = 'Vos documents s’afficheront dès que les trois champs seront remplis.';
+  let idTimer, okKey = null, failedKey = null;
+  const idForm = () => shell().querySelector('[data-identity-form]');
+  const keyOf = f => [f.elements.email.value.trim().toLowerCase(), f.elements.apogee.value.trim(), f.elements.cin.value.trim().toUpperCase()].join('|');
+  const complete = f => {
+    const v = n => f.elements[n].value.trim();
+    return v('email').length <= 190 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')) && /^[0-9]{1,20}$/.test(v('apogee')) && /^[A-Za-z0-9]{2,20}$/.test(v('cin'));
+  };
+  const setStatus = (text, state = '') => {
+    const el = shell().querySelector('[data-identity-status]'); if (!el) return;
+    el.textContent = text; el.className = 'identity-status' + (state ? ' is-' + state : '');
+  };
+  const syncIdentityKeys = () => {
+    const f = idForm(); okKey = failedKey = null;
+    if (f && shell().dataset.identified === '1') okKey = keyOf(f);
+  };
+  const hideResults = () => {
+    const box = shell().querySelector('[data-student-results]');
+    if (box && !box.hidden) { box.hidden = true; box.replaceChildren(); }
+    shell().dataset.identified = '0'; selected = null; okKey = null; steps();
+  };
+  const applyIdentity = (doc, key) => {
+    const next = doc.querySelector('[data-student-shell]');
+    if (!next) throw new Error('Impossible de charger l’espace étudiant.');
+    const header = doc.querySelector('.topbar');
+    if (header) document.querySelector('.topbar').replaceWith(document.importNode(header,true));
+    const s = shell(), f = idForm();
+    const token = next.querySelector('[data-identity-form] input[name="csrf"]')?.value;
+    if (token) f.querySelector('input[name="csrf"]').value = token;
+    const copy = (from, to) => to.replaceChildren(...Array.from(from.childNodes, n => document.importNode(n,true)));
+    copy(next.querySelector('[data-identity-feedback]'), s.querySelector('[data-identity-feedback]'));
+    const results = s.querySelector('[data-student-results]'), fresh = next.querySelector('[data-student-results]');
+    copy(fresh, results); results.hidden = fresh.hidden;
+    s.dataset.identified = next.dataset.identified; s.dataset.sessionUntil = next.dataset.sessionUntil;
+    selected = null; steps(); scheduleExpiry();
+    if (next.dataset.identified === '1') {
+      okKey = key; failedKey = null;
+      const count = results.querySelectorAll('[data-document]').length;
+      setStatus('Identité vérifiée. ' + (count ? count + ' document' + (count > 1 ? 's' : '') + ' disponible' + (count > 1 ? 's' : '') + ' ci-dessous.' : 'Aucun document disponible pour le moment.'), 'ok');
+      results.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'nearest'});
+    } else {
+      okKey = null; failedKey = key;
+      setStatus('Vérifiez vos informations pour afficher vos documents.', 'error');
+    }
+  };
+  const verifyIdentity = () => run(async () => {
+    const f = idForm(); if (!f || !complete(f)) return;
+    const key = keyOf(f);
+    if (key === okKey) return;
+    setStatus('Vérification en cours…', 'busy');
+    try {
+      const {doc,response} = await read(f.action, {method:'POST', body:new FormData(f)});
+      if (response.status === 403) { await restoreSpace('Votre formulaire a expiré. Saisissez à nouveau vos informations.'); return; }
+      applyIdentity(doc, key);
+    } catch (err) { setStatus('La vérification n’a pas pu aboutir. Modifiez un champ pour réessayer.', 'error'); throw err; }
+  });
+  const onIdentityInput = (f, immediate) => {
+    clearTimeout(idTimer);
+    const key = keyOf(f), ok = complete(f);
+    if (shell().dataset.identified === '1' && key !== okKey) hideResults();   // les documents restent cohérents avec la saisie
+    if (!ok) { setStatus(IDLE_STATUS); return; }
+    if (key === okKey || key === failedKey) return;
+    setStatus('Vérification en cours…', 'busy');
+    const attempt = () => { if (busy) { idTimer = setTimeout(attempt,300); return; } verifyIdentity(); };
+    idTimer = setTimeout(attempt, immediate ? 0 : 900);
+  };
+  main.addEventListener('input', event => { const f = event.target.closest?.('[data-identity-form]'); if (f) onIdentityInput(f,false); });
+  main.addEventListener('change', event => { const f = event.target.closest?.('[data-identity-form]'); if (f) onIdentityInput(f,true); });
+  main.addEventListener('keydown', event => {
+    const f = event.target.closest?.('[data-identity-form]');
+    if (f && event.key === 'Enter') { event.preventDefault(); onIdentityInput(f,true); }
+  });
   const markAction = page => { for (const btn of shell().querySelectorAll('[data-action]')) btn.setAttribute('aria-pressed',String(btn.dataset.action === page)); };
   main.addEventListener('click',event => {
     const card = event.target.closest('[data-document]'), action = event.target.closest('[data-action]');
@@ -144,11 +218,11 @@
     if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
     if (!main.contains(form) && !form.matches('.student-session-form')) return;
     const url = new URL(form.action), page = url.searchParams.get('page');
-    if (url.origin !== location.origin || !['verify','student-depot','student-reclamation','student-logout'].includes(page)) return;
+    if (url.origin !== location.origin || !['student-depot','student-reclamation','student-logout'].includes(page)) return;
     event.preventDefault(); if (busy) return;
     if (selected && page === 'student-reclamation') url.searchParams.set('type',selected.id);
     const data = new FormData(form);
     run(() => load(url,{method:'POST',body:data}));
   });
-  steps(); scheduleExpiry();
+  steps(); scheduleExpiry(); syncIdentityKeys();
 })();

@@ -5,22 +5,22 @@
         <span class="flow-step" data-step="action"><b>3</b> Démarche</span>
     </div>
     <div data-space-message role="status" hidden></div>
-    <?php if (!$student): ?>
-        <div data-identity-panel>
-            <?php $page='verify'; require __DIR__.'/verify.php'; ?>
-        </div>
-    <?php else: ?>
+    <div data-identity-panel>
+        <?php $page='verify'; require __DIR__.'/verify.php'; ?>
+    </div>
+    <div data-student-results<?=$student?'':' hidden'?>>
+    <?php if ($student): ?>
         <header class="student-welcome">
             <div>
                 <span class="eyebrow">PORTAIL / ESPACE ÉTUDIANT</span>
                 <h1 class="page-title">Bonjour, <?=e($student['prenom'])?>.</h1>
-                <p class="lead">Votre identité est vérifiée. Choisissez un document pour accéder aux démarches correspondantes.</p>
+                <p class="lead">Votre identité est vérifiée. Voici les documents que vous pouvez demander : choisissez-en un pour accéder aux démarches correspondantes.</p>
             </div>
             <span class="identity-ok"><?=icon('shield')?> Identité vérifiée</span>
         </header>
         <section class="student-section" aria-labelledby="documents-title">
             <div class="section-heading student-section-heading"><div>
-                <h2 id="documents-title" tabindex="-1">2. Choisissez votre document</h2>
+                <h2 id="documents-title" tabindex="-1">2. Documents que vous pouvez demander</h2>
                 <p>Les démarches disponibles s’affichent après votre sélection.</p>
             </div></div>
             <div class="student-doc-grid">
@@ -56,4 +56,5 @@
         <div data-action-panel hidden aria-live="polite"></div>
         <noscript><p>Activez JavaScript pour utiliser le parcours monopage. Les liens classiques restent disponibles :</p><p><a href="<?=url('student-demandes')?>">Mes demandes</a> · <a href="<?=url('student-reclamation')?>">Réclamations</a> · <a href="<?=url('student-suivi')?>">Suivi et documents</a></p></noscript>
     <?php endif; ?>
+    </div>
 </section>
