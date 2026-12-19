@@ -238,3 +238,67 @@
   });
   steps(); scheduleExpiry(); syncIdentityKeys();
 })();
+
+
+// Recherche du suivi : fonctionne aussi sur la route de suivi ouverte directement.
+(() => {
+  const main = document.getElementById('content');
+  if (!main) return;
+  const pending = new WeakMap();
+  const referenceOf = form => form.elements.reference.value.trim().toUpperCase();
+  const valid = reference => /^DEM-(?:[0-9]{4}-[0-9]{6,10}|[0-9]{1,10})$/.test(reference);
+  const schedule = (form, immediate = false) => {
+    const old = pending.get(form);
+    if (old) { clearTimeout(old.timer); old.controller.abort(); }
+    const reference = referenceOf(form);
+    const result = form.querySelector('[data-reference-result]');
+    const job = {controller: new AbortController(), timer: null};
+    pending.set(form, job);
+    result.replaceChildren();
+    result.removeAttribute('aria-busy');
+    if (!reference) return;
+    if (!valid(reference)) {
+      result.textContent = 'Saisissez la référence complète (ex. DEM-2026-000010).';
+      return;
+    }
+    const isCurrent = () => main.contains(form) && pending.get(form) === job
+      && referenceOf(form) === reference && !job.controller.signal.aborted;
+    result.textContent = 'Recherche en cours…';
+    result.setAttribute('aria-busy','true');
+    job.timer = setTimeout(async () => {
+      if (!isCurrent()) return;
+      try {
+        const url = new URL('/', location.origin);
+        url.searchParams.set('page','student-demandes');
+        url.searchParams.set('reference',reference);
+        const response = await fetch(url,{credentials:'same-origin',cache:'no-store',signal:job.controller.signal});
+        if (!isCurrent()) return;
+        const finalUrl = new URL(response.url || url.href);
+        if (finalUrl.origin !== location.origin) throw new Error('Réponse inattendue.');
+        if (finalUrl.searchParams.get('page') === 'verify') {
+          location.assign(finalUrl.href);
+          return;
+        }
+        if (!response.ok) throw new Error('Service indisponible.');
+        const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+        if (!isCurrent()) return;
+        const source = doc.querySelector('[data-reference-result]');
+        if (!source) throw new Error('Réponse inattendue.');
+        result.replaceChildren(...Array.from(source.childNodes,node => document.importNode(node,true)));
+      } catch (error) {
+        if (isCurrent()) result.textContent = 'La recherche a échoué. Réessayez en modifiant la référence ou en appuyant sur Entrée.';
+      } finally {
+        if (isCurrent()) result.removeAttribute('aria-busy');
+      }
+    }, immediate ? 0 : 500);
+  };
+  main.addEventListener('input',event => {
+    const form = event.target.closest?.('[data-reference-form]');
+    if (form && event.target.name === 'reference') schedule(form);
+  });
+  main.addEventListener('submit',event => {
+    if (!event.target.matches?.('[data-reference-form]')) return;
+    event.preventDefault();
+    schedule(event.target,true);
+  });
+})();

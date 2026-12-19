@@ -27,12 +27,30 @@ final class ComplementController {
   $notifications=$this->db->all('SELECT n.* FROM notifications n JOIN reclamations r ON r.id_reclamation=n.id_reclamation JOIN demandes dr ON dr.id_demande=r.id_demande WHERE dr.id_etudiant=?'.($type?' AND dr.id_type_document=?':'').' ORDER BY n.id_notification DESC LIMIT 100',$params);
   view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'notifications'=>$notifications,'selectedType'=>$type]);
  }
- /** Suivi des demandes : statuts, PDF disponibles (demandes acceptées/traitées) et notifications liées aux demandes de l'étudiant connecté. */
  private function studentRequests(array $s):void {
-  $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
-  $rows=$this->db->all('SELECT id_demande,document,service,statut,date_depot FROM v_demandes WHERE id_etudiant=?'.($type?' AND id_type_document=?':'').' ORDER BY date_depot DESC',$params);
-  $notifications=$this->db->all('SELECT n.* FROM notifications n JOIN demandes d ON d.id_demande=n.id_demande WHERE d.id_etudiant=?'.($type?' AND d.id_type_document=?':'').' ORDER BY n.id_notification DESC LIMIT 100',$params);
-  view('student/demandes',['title'=>'Suivi de mes demandes','student'=>$s,'rows'=>$rows,'notifications'=>$notifications]);
+  $raw=$_GET['reference']??'';
+  $reference=is_string($raw)?strtoupper(trim($raw)):'';
+  $row=null;
+  $error='';
+  if ($reference!=='' || !is_string($raw)) {
+   // Format complet du reçu, ou ancienne référence courte utilisée dans les emails.
+   if (!preg_match('/^DEM-(?:(\d{4})-)?(\d{1,10})$/D',$reference,$parts)
+       || ($parts[1]!=='' && strlen($parts[2])<6)
+       || (float)$parts[2]>2147483647 || (int)$parts[2]<1) {
+    $error='Saisissez une référence valide (ex. DEM-2026-000010).';
+   } else {
+    $candidate=$this->db->all(
+     'SELECT d.id_demande,d.document,d.service,d.statut,d.date_depot,x.motif_refus FROM v_demandes d LEFT JOIN decisions_demandes x ON x.id_demande=d.id_demande WHERE d.id_demande=? AND d.id_etudiant=?',
+     [(int)$parts[2],(int)$s['id_etudiant']]
+    )[0]??null;
+    if ($candidate && ($parts[1]==='' || hash_equals(demande_reference((int)$candidate['id_demande'],(string)$candidate['date_depot']),$reference))) {
+     $row=$candidate;
+    } else {
+     $error='Aucune demande ne correspond à cette référence. Vérifiez le code reçu.';
+    }
+   }
+  }
+  view('student/demandes',['title'=>'Suivre une demande','student'=>$s,'reference'=>$reference,'row'=>$row,'error'=>$error]);
  }
  private function download(array $s):void {
   $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$id){http_response_code(400);return;}

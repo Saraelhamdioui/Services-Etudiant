@@ -66,20 +66,23 @@ final class AgentDecisionService {
     /** Les notifications et le PDF sont produits après validation de la décision. */
     private function notifyStudent(int $requestId, string $decision, string $motif): void {
         try {
-            $student = $this->db->all('SELECT e.email,e.prenom,d.id_demande,t.libelle FROM demandes d JOIN etudiants e ON e.id_etudiant=d.id_etudiant JOIN types_documents t ON t.id_type_document=d.id_type_document WHERE d.id_demande=?', [$requestId])[0] ?? null;
+            $student = $this->db->all('SELECT e.email,e.prenom,d.id_demande,d.date_depot,t.libelle FROM demandes d JOIN etudiants e ON e.id_etudiant=d.id_etudiant JOIN types_documents t ON t.id_type_document=d.id_type_document WHERE d.id_demande=?', [$requestId])[0] ?? null;
             if (!$student) return;
             $notifications = new NotificationService($this->db);
+            $reference = demande_reference($requestId,(string)$student['date_depot']);
             if ($decision === 'ACCEPTEE') {
                 try {
-                    (new PdfService($this->db))->generate($requestId, true, false);
-                    $body = 'Bonjour '.$student['prenom'].",\n\nVotre demande « ".$student['libelle']." » a été acceptée et votre document PDF est prêt. Connectez-vous à votre espace étudiant pour le télécharger.\n\nRéférence : DEM-".$requestId;
-                    $notifications->send($student['email'], 'Demande acceptée – document disponible', $body, $requestId, null, 'DEMANDE_ACCEPTEE');
+                    [$relative] = (new PdfService($this->db))->generate($requestId, true, false);
+                    $path = dirname(__DIR__,2).'/'.$relative;
                 } catch (\Throwable $e) {
                     error_log('Génération PDF demande '.$requestId.' : '.$e->getMessage());
-                    $notifications->send($student['email'], 'Demande acceptée', 'Votre demande a été acceptée. Le document est en cours de préparation. Connectez-vous ultérieurement à votre espace étudiant.', $requestId, null, 'DEMANDE_ACCEPTEE');
+                    $notifications->send($student['email'], 'Demande acceptée', "Votre demande a été acceptée. Le document est en cours de préparation.\nRéférence : ".$reference, $requestId, null, 'DEMANDE_ACCEPTEE');
+                    return;
                 }
+                $body = 'Bonjour '.$student['prenom'].",\n\nVotre demande « ".$student['libelle']." » a été acceptée. Votre document PDF est joint à ce message.\n\nRéférence : ".$reference."\n\nVous pouvez également télécharger ce document dans le suivi de votre demande.";
+                $notifications->send($student['email'], 'Demande acceptée - '.$reference, $body, $requestId, null, 'DEMANDE_ACCEPTEE', $path, $reference.'.pdf');
             } else {
-                $notifications->send($student['email'], 'Demande refusée', 'Bonjour '.$student['prenom'].",\n\nVotre demande « ".$student['libelle']." » a été refusée.\nMotif : ".$motif."\n\nRéférence : DEM-".$requestId, $requestId, null, 'DEMANDE_REFUSEE');
+                $notifications->send($student['email'], 'Demande refusée - '.$reference, 'Bonjour '.$student['prenom'].",\n\nVotre demande « ".$student['libelle']." » a été refusée.\nMotif : ".$motif."\n\nRéférence : ".$reference, $requestId, null, 'DEMANDE_REFUSEE');
             }
         } catch (\Throwable $e) {
             // Une panne du service de messagerie ne doit jamais annuler une décision déjà enregistrée.

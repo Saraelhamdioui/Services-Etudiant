@@ -6,6 +6,8 @@ use App\Core\Database;
 /** Génération des quatre documents administratifs ENSA à partir des champs validés. */
 final class PdfService
 {
+    private const PDF_ENCODING_MARKER = "%ENSA-PDF-WINANSI-1";
+
     public function __construct(private Database $db) {}
 
     /** @return array{0:string,1:int} chemin relatif et identifiant agent */
@@ -20,9 +22,9 @@ final class PdfService
             WHERE d.id_demande=? AND d.statut IN ('ACCEPTEE','TRAITEE') AND x.decision='ACCEPTEE'", [$requestId])[0] ?? null;
         if (!$r) throw new \RuntimeException('Le document est disponible uniquement après acceptation de la demande.');
 
-        $existing = $this->db->all('SELECT chemin_fichier FROM documents_generes WHERE id_demande=?', [$requestId])[0] ?? null;
+        $existing = $this->db->all('SELECT chemin_fichier,date_generation FROM documents_generes WHERE id_demande=?', [$requestId])[0] ?? null;
         $root = dirname(__DIR__, 2);
-        if (!$force && $existing && is_file($root.'/'.$existing['chemin_fichier'])) { if ($markTreated) $this->db->execute("UPDATE demandes SET statut='TRAITEE',date_traitement=COALESCE(date_traitement,CURRENT_TIMESTAMP) WHERE id_demande=? AND statut='ACCEPTEE'", [$requestId]); return [$existing['chemin_fichier'], (int)$r['id_agent']]; }
+        if (!$force && $existing && $this->hasCurrentEncoding($root.'/'.$existing['chemin_fichier'])) { if ($markTreated) $this->db->execute("UPDATE demandes SET statut='TRAITEE',date_traitement=COALESCE(date_traitement,CURRENT_TIMESTAMP) WHERE id_demande=? AND statut='ACCEPTEE'", [$requestId]); return [$existing['chemin_fichier'], (int)$r['id_agent']]; }
 
         $fields = $this->db->all('SELECT c.code_champ,c.libelle,v.valeur FROM valeurs_champs_demandes v JOIN champs_types_documents c ON c.id_champ=v.id_champ WHERE v.id_demande=?', [$requestId]);
         $values = [];
@@ -33,7 +35,9 @@ final class PdfService
         $template = require $templatePath;
         if (!is_array($template) || empty($template['title'])) throw new \RuntimeException('Le modèle PDF est invalide.');
 
-        $data = $r + ['champs' => $values, 'reference' => $this->reference($requestId, $r['date_depot']), 'date_delivrance' => date('d/m/Y')];
+        // Une simple correction d'encodage ne change pas la date de délivrance.
+        $issuedAt = (!$force && $existing) ? strtotime((string)$existing['date_generation']) : false;
+        $data = $r + ['champs' => $values, 'reference' => $this->reference($requestId, $r['date_depot']), 'date_delivrance' => date('d/m/Y',$issuedAt===false ? time() : $issuedAt)];
         $pages = match ($r['code']) {
             'SCOLARITE' => [$this->schoolCertificate($data, $template)],
             'REUSSITE' => [$this->successCertificate($data, $template)],
@@ -52,10 +56,17 @@ final class PdfService
         $hash = hash_file('sha256', $path);
         $model = $this->db->all('SELECT id_modele FROM modeles_documents WHERE id_type_document=?', [(int)$r['id_type_document']])[0] ?? null;
         $modelId = $model ? (int)$model['id_modele'] : $this->db->insert('INSERT INTO modeles_documents(id_type_document,nom,chemin_modele,version_modele) VALUES (?,?,?,?)', [(int)$r['id_type_document'], $template['title'], 'templates/pdf/'.$r['code'].'.php', '2']);
-        if ($existing) $this->db->execute('UPDATE documents_generes SET id_modele=?,id_agent_generateur=?,chemin_fichier=?,empreinte=?,date_generation=CURRENT_TIMESTAMP WHERE id_demande=?', [$modelId,(int)$r['id_agent'],$relative,$hash,$requestId]);
+        if ($existing) $this->db->execute('UPDATE documents_generes SET id_modele=?,id_agent_generateur=?,chemin_fichier=?,empreinte=?'.($force?',date_generation=CURRENT_TIMESTAMP':'').' WHERE id_demande=?', [$modelId,(int)$r['id_agent'],$relative,$hash,$requestId]);
         else $this->db->execute('INSERT INTO documents_generes(id_demande,id_modele,id_agent_generateur,chemin_fichier,empreinte) VALUES (?,?,?,?,?)', [$requestId,$modelId,(int)$r['id_agent'],$relative,$hash]);
         if ($markTreated) $this->db->execute("UPDATE demandes SET statut='TRAITEE',date_traitement=CURRENT_TIMESTAMP WHERE id_demande=? AND statut='ACCEPTEE'", [$requestId]);
         return [$relative, (int)$r['id_agent']];
+    }
+
+    private function hasCurrentEncoding(string $path): bool
+    {
+        if (!is_file($path) || !is_readable($path)) return false;
+        $header = file_get_contents($path, false, null, 0, 128);
+        return is_string($header) && str_starts_with($header,'%PDF-') && str_contains($header,self::PDF_ENCODING_MARKER);
     }
 
     private function reference(int $id, string $date): string { return 'DEM-'.date('Y', strtotime($date)).'-'.str_pad((string)$id, 6, '0', STR_PAD_LEFT); }
@@ -148,14 +159,14 @@ final class PdfService
     {
         $objects=[]; $add=function(string $s)use(&$objects):int{$objects[]=$s;return count($objects);};
         $catalog=$add(''); $pagesObj=$add('');
-        $font=$add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
-        $fontBold=$add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+        $font=$add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+        $fontBold=$add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
         $imageObj=null; $imageInfo=$jpeg ? @getimagesizefromstring($jpeg) : false;
         if($jpeg && $imageInfo && $imageInfo['mime']==='image/jpeg') $imageObj=$add('<< /Type /XObject /Subtype /Image /Width '.$imageInfo[0].' /Height '.$imageInfo[1].' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '.strlen($jpeg).' >>'."\nstream\n".$jpeg."\nendstream");
         $pageRefs=[];
         foreach($pages as $index=>$items){$stream=$this->renderPage($items,$imageObj!==null);$content=$add('<< /Length '.strlen($stream)." >>\nstream\n".$stream."\nendstream");$resources='<< /Font << /F1 '.$font.' 0 R /F2 '.$fontBold.' 0 R >>';if($imageObj)$resources.=' /XObject << /Im0 '.$imageObj.' 0 R >>';$resources.=' >>';$page=$add('<< /Type /Page /Parent '.$pagesObj.' 0 R /MediaBox [0 0 595 842] /Resources '.$resources.' /Contents '.$content.' 0 R >>');$pageRefs[]=$page.' 0 R';}
         $objects[$pagesObj-1]='<< /Type /Pages /Kids ['.implode(' ',$pageRefs).'] /Count '.count($pages).' >>';$objects[$catalog-1]='<< /Type /Catalog /Pages '.$pagesObj.' 0 R >>';
-        $pdf="%PDF-1.4\n%âãÏÓ\n";$offsets=[0];foreach($objects as $i=>$obj){$offsets[]=strlen($pdf);$pdf.=($i+1)." 0 obj\n".$obj."\nendobj\n";}$xref=strlen($pdf);$pdf.="xref\n0 ".(count($objects)+1)."\n0000000000 65535 f \n";for($i=1;$i<=count($objects);$i++)$pdf.=sprintf('%010d 00000 n ',$offsets[$i])."\n";$pdf.='trailer << /Size '.(count($objects)+1).' /Root '.$catalog.' 0 R >>' . "\nstartxref\n$xref\n%%EOF";return $pdf;
+        $pdf="%PDF-1.4\n%âãÏÓ\n".self::PDF_ENCODING_MARKER."\n";$offsets=[0];foreach($objects as $i=>$obj){$offsets[]=strlen($pdf);$pdf.=($i+1)." 0 obj\n".$obj."\nendobj\n";}$xref=strlen($pdf);$pdf.="xref\n0 ".(count($objects)+1)."\n0000000000 65535 f \n";for($i=1;$i<=count($objects);$i++)$pdf.=sprintf('%010d 00000 n ',$offsets[$i])."\n";$pdf.='trailer << /Size '.(count($objects)+1).' /Root '.$catalog.' 0 R >>' . "\nstartxref\n$xref\n%%EOF";return $pdf;
     }
 
     private function renderPage(array $items,bool $hasLogo): string
@@ -173,7 +184,15 @@ final class PdfService
         elseif($kind==='pageNumber'){$s.=$this->text($it['text'],500,12,7,false);}}
         $s.="ET";return $s;
     }
-    private function text(string $value,int $x,int $y,int $size=10,bool $bold=false):string{$value=$this->pdfText($value);return '/'.($bold?'F2':'F1').' '.$size." Tf\n1 0 0 1 $x $y Tm\n(".$value.") Tj\n";}
+    private function text(string $value,int $x,int $y,int $size=10,bool $bold=false):string{$value=$this->pdfText($value);return '/'.($bold?'F2':'F1').' '.$size." Tf\n1 0 0 1 $x $y Tm\n<".$value."> Tj\n";}
     private function wrap(string $s,int $limit):array{$words=preg_split('/\s+/u',trim($s))?:[];$lines=[];$line='';foreach($words as $w){$candidate=$line===''?$w:$line.' '.$w;if(strlen(iconv('UTF-8','ISO-8859-1//IGNORE',$candidate)?:$candidate)>$limit&&$line!==''){$lines[]=$line;$line=$w;}else $line=$candidate;}if($line!=='')$lines[]=$line;return $lines;}
-    private function pdfText(string $s):string{$s=iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$s)?:$s;return str_replace(['\\','(',')',"\r","\n"],['\\\\','\\(','\\)',' ',' '],$s);}
+    private function pdfText(string $s): string
+    {
+        // Les polices PDF Helvetica utilisent WinAnsi (CP1252), qui conserve les accents français.
+        // La chaîne hexadécimale évite les problèmes de parenthèses, antislashs et octets spéciaux.
+        $s = str_replace(["\r","\n","\t"],' ',$s);
+        $encoded = iconv('UTF-8','Windows-1252//TRANSLIT//IGNORE',$s);
+        if ($encoded===false) throw new \RuntimeException('Encodage du texte PDF impossible.');
+        return strtoupper(bin2hex($encoded));
+    }
 }

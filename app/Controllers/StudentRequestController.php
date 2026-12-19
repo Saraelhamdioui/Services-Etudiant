@@ -1,8 +1,8 @@
 <?php
 namespace App\Controllers;
-use App\Services\{IdentityService,DemandeService};
+use App\Services\{IdentityService,DemandeService,NotificationService};
 final class StudentRequestController {
-    public function __construct(private IdentityService $identity,private DemandeService $demandes) {}
+    public function __construct(private IdentityService $identity,private DemandeService $demandes,private NotificationService $notifications) {}
     private function requireStudent():array {
         $student=$this->identity->currentStudent();
         if(!$student) redirect('verify');
@@ -48,6 +48,15 @@ final class StudentRequestController {
         $id=$this->demandes->create((int)$student['id_etudiant'],$type,$values);
         unset($_SESSION['depot_pending']);
         $_SESSION['depot_confirmation']=['id'=>$id,'etudiant'=>(int)$student['id_etudiant'],'filiere'=>$student['filiere'],'until'=>time()+900];
+        // Une tentative d'envoi après l'enregistrement, jamais lors de l'affichage du reçu.
+        try {
+            $saved=$this->demandes->findForStudent((int)$id,(int)$student['id_etudiant']);
+            if($saved) {
+                $reference=demande_reference((int)$id,(string)$saved['date_depot']);
+                $message="Bonjour ".$student['prenom'].",\n\nVotre demande « ".$saved['document']." » a été enregistrée.\nRéférence : ".$reference."\n\nPour suivre son traitement, identifiez-vous sur ENSA Services et saisissez cette référence dans Suivi d’une demande.\n\nService ".$saved['service'];
+                $this->notifications->send($student['email'],'Confirmation de dépôt - '.$reference,$message,(int)$id,null,'DEMANDE_DEPOSEE');
+            }
+        } catch (\Throwable $e) { error_log('Notification dépôt demande '.$id.' : '.$e->getMessage()); }
         if(!$inline) redirect('student-depot-confirmation');
         $this->showConfirmation($student,(int)$id);
     }

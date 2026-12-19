@@ -383,3 +383,29 @@
 
 .portal-public .alert.success { color: var(--navy); background: #e9eef3; border-color: #cbd6e1; }
 .portal-public .success-box { color: var(--navy); background: #e9eef3; }
+
+
+.portal-public [data-reference-form] #demande-reference {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .4px;
+}
+.portal-public [data-reference-form] .step-help { margin-top: 9px; }
+.portal-public [data-reference-result] { margin-top: 17px; color: var(--muted); font-size: 14px; }
+.portal-public [data-reference-result]:empty { display: none; }
+.portal-public .tracking-result {
+  padding: clamp(17px, 3vw, 25px);
+  border: 1px solid #d9dfE5;
+  border-radius: 10px;
+  background: #f8fafb;
+  animation: identity-reveal .25s ease both;
+}
+.portal-public .tracking-result-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.portal-public .tracking-reference { color: var(--navy); font-weight: 600; letter-spacing: .3px; }
+.portal-public .tracking-result-heading h2 { margin: 5px 0; color: var(--navy); font-size: 21px; line-height: 1.35; }
+.portal-public .tracking-result .receipt { margin: 15px 0; }
+.portal-public .tracking-download { display: inline-flex; align-items: center; gap: 8px; color: var(--navy); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.portal-public .tracking-download svg { width: 17px; height: 17px; }
+
+.portal-public .tracking-result .pill.status-acceptee,
+.portal-public .tracking-result .pill.status-traitee { background: #e9eef3; color: var(--navy); }
+.portal-public .tracking-result .pill.status-refusee { background: #fbefea; color: #923d32; }

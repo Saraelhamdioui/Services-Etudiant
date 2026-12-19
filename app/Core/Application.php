@@ -2,7 +2,7 @@
 namespace App\Core;
 use App\Controllers\{AuthController,StudentController,StudentRequestController,WorkspaceController,AgentAccountController,AdminController};
 use App\Models\{CompteInterne,Etudiant,Agent,Demande};
-use App\Services\{AuthService,IdentityService,AuditService,DemandeService,StudentTrust};
+use App\Services\{AuthService,IdentityService,AuditService,DemandeService,StudentTrust,NotificationService};
 final class Application {
     public function __construct(private Database $db) {}
     public function run():void {
@@ -20,7 +20,7 @@ final class Application {
         if($page==='student-access'){$student->access();return;}
         if($page==='verify'){$student->verify();return;}
         if(in_array($page,['student-depot','student-depot-recap','student-depot-confirmation'],true)){
-            $request=new StudentRequestController(new IdentityService(new Etudiant($this->db)),new DemandeService(new Demande($this->db)));
+            $request=new StudentRequestController(new IdentityService(new Etudiant($this->db)),new DemandeService(new Demande($this->db)),new NotificationService($this->db));
             if($page==='student-depot-confirmation'){$request->confirmation();return;}
             if($page==='student-depot-recap'){$request->recap();return;}
             if($method==='POST')$request->submit(); else $request->form(); return;
