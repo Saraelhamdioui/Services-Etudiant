@@ -1,11 +1,16 @@
 <?php use App\Core\AdminUi as U; ?>
-<div class="dashboard-banner"><div><span class="eyebrow light">SUPERVISION GLOBALE</span><h2>Bienvenue dans votre espace d’administration.</h2><p>Suivez en un coup d’œil les demandes, les réclamations, les agents et les notifications de l’ensemble des services.</p></div><span class="banner-symbol"><?=icon('grid')?></span></div>
+<div class="dashboard-banner admin-welcome">
+    <div>
+        <h2>Bienvenue dans votre <em>administration.</em></h2>
+        <p>Supervisez les demandes, les réclamations et les services de l’ENSA.</p>
+    </div>
+</div>
 
-<div class="stats-grid"><?php foreach([['total','Total demandes','file',''],['en_attente','En attente','clock','EN_ATTENTE'],['acceptees','Acceptées','check','ACCEPTEE'],['refusees','Refusées','shield','REFUSEE'],['traitees','Traitées','file','TRAITEE']] as $s):?>
+<div class="stats-grid admin-stats"><?php foreach([['total','Total demandes','file',''],['en_attente','En attente','clock','EN_ATTENTE'],['acceptees','Acceptées','check','ACCEPTEE'],['refusees','Refusées','shield','REFUSEE'],['traitees','Traitées','file','TRAITEE']] as $s):?>
 <a class="stat stat-link" href="<?=U::link('admin-demandes',['statut'=>$s[3]])?>"><span><?=icon($s[2])?> <?=e($s[1])?></span><strong><?=e($totals[$s[0]])?></strong><small>Consulter <?=icon('arrow')?></small></a>
 <?php endforeach;?></div>
 
-<div class="stats-grid">
+<div class="stats-grid admin-stats">
 <a class="stat stat-link" href="<?=U::link('admin-reclamations')?>"><span><?=icon('chat')?> Réclamations</span><strong><?=e($rec['total'])?></strong><small>Consulter <?=icon('arrow')?></small></a>
 <a class="stat stat-link" href="<?=U::link('admin-reclamations',['statut'=>'EN_ATTENTE'])?>"><span><?=icon('clock')?> À traiter</span><strong><?=e($rec['EN_ATTENTE'])?></strong><small>Consulter <?=icon('arrow')?></small></a>
 <a class="stat stat-link" href="<?=url('admin-comptes')?>"><span><?=icon('users')?> Agents actifs</span><strong><?=e($agents['actifs'])?></strong><small>Gérer <?=icon('arrow')?></small></a>

@@ -1,5 +1,6 @@
 <?php /* Formulaire de recherche et de filtres (GET, côté serveur). Attend : $route,$filters,$types,$statutOptions,$statusLabels,$errors */ ?>
 <form class="table-card agent-filters" method="get" action="/" role="search" aria-label="Recherche et filtres">
+<div class="agent-filter-heading"><h2>Rechercher et filtrer</h2></div>
 <input type="hidden" name="page" value="<?=e($route)?>">
 <div class="filter-grid">
 <div class="wide"><label for="f-q">Apogée ou référence</label><input id="f-q" name="q" type="search" maxlength="40" value="<?=e($filters['q'])?>" placeholder="26000012 ou DEM-2026-000006"></div>
