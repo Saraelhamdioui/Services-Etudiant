@@ -37,7 +37,7 @@ final class StudentController {
         view('student/verify',['title'=>$titles[$page],'error'=>$error,'student'=>$student,'page'=>$page,'rows'=>$rows]);
     }
     private function renderSpace(?array $student,string $error=''):void {
-        view('student/index',['title'=>'Espace étudiant','student'=>$student,'error'=>$error,'types'=>$student?(new Demande($this->db))->types():[]]);
+        view('student/index',['title'=>'Espace étudiant','student'=>$student,'error'=>$error]);
     }
     private function rowsFor(string $page,int $id):array {
         if($page==='student-demandes'||$page==='student-reclamation') {
