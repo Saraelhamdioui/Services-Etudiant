@@ -32,20 +32,34 @@
                         </header>
                         <section class="student-section" data-action-section aria-labelledby="actions-title">
                             <div class="section-heading student-section-heading"><h2 id="actions-title" tabindex="-1">Choisissez votre démarche</h2></div>
-                            <div class="space-action-grid portal-action-list">
+                            <div class="space-action-grid portal-action-list" role="radiogroup" aria-labelledby="actions-title">
                                 <?php foreach ([
-                                    ['file','Demander un document','Attestation, relevé de notes ou convention de stage.','student-depot'],
-                                    ['chat','Déposer une réclamation','Signaler un problème concernant une demande.','student-reclamation'],
-                                    ['clock','Suivre une demande','Consulter son traitement et les documents disponibles.','student-demandes'],
-                                    ['mail','Suivre une réclamation','Consulter les réponses apportées à votre réclamation.','student-suivi']
+                                    ['file','Demande','Demander un document administratif.','student-depot'],
+                                    ['chat','Réclamation','Signaler un problème concernant une demande.','student-reclamation'],
+                                    ['clock','Suivi','Consulter l’état d’une demande ou d’une réclamation.','student-followup']
                                 ] as $a): ?>
-                                    <button type="button" class="feature feature-link space-action" data-action="<?=e($a[3])?>" aria-pressed="false">
+                                    <label class="feature feature-link space-action">
                                         <span class="icon-box"><?=icon($a[0])?></span>
                                         <span class="portal-action-text"><strong><?=e($a[1])?></strong><small><?=e($a[2])?></small></span>
-                                        <span class="portal-action-arrow"><?=icon('arrow')?></span>
-                                    </button>
+                                        <input class="portal-choice-input" type="radio" name="portal_action" value="<?=e($a[3])?>" data-action="<?=e($a[3])?>">
+                                    </label>
                                 <?php endforeach; ?>
                             </div>
+                            <fieldset class="tracking-options" data-tracking-options hidden>
+                                <legend>Que souhaitez-vous suivre ?</legend>
+                                <div class="space-action-grid" role="radiogroup" aria-label="Type de suivi">
+                                    <?php foreach ([
+                                        ['file','Suivi d’une demande','student-demandes'],
+                                        ['chat','Suivi d’une réclamation','student-suivi']
+                                    ] as $option): ?>
+                                        <label class="space-action tracking-choice">
+                                            <span class="icon-box"><?=icon($option[0])?></span>
+                                            <span class="portal-action-text"><strong><?=e($option[1])?></strong></span>
+                                            <input class="portal-choice-input" type="radio" name="tracking_action" value="<?=e($option[2])?>" data-tracking-action="<?=e($option[2])?>">
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </fieldset>
                         </section>
                         <div data-action-panel hidden aria-live="polite"></div>
                         <noscript><p>Activez JavaScript pour utiliser le formulaire progressif. <a href="<?=url('student-depot')?>">Demande</a> · <a href="<?=url('student-demandes')?>">Suivi demande</a> · <a href="<?=url('student-reclamation')?>">Réclamation</a> · <a href="<?=url('student-suivi')?>">Suivi réclamation</a>.</p></noscript>

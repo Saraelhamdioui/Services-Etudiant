@@ -45,7 +45,13 @@ assert status == 200, status
 page = Page(html)
 assert page.find("section", **{"data-identified": "1"}), "Identification not accepted"
 actions = {d["data-action"] for _, d in page.elements if "data-action" in d}
-assert actions == {"student-depot", "student-reclamation", "student-demandes", "student-suivi"}, actions
+assert actions == {"student-depot", "student-reclamation", "student-followup"}, actions
+assert len(page.find("input", type="radio", name="portal_action")) == 3
+tracking = {d["data-tracking-action"] for _, d in page.elements if "data-tracking-action" in d}
+assert tracking == {"student-demandes", "student-suivi"}, tracking
+assert any("data-tracking-options" in d and "hidden" in d for _, d in page.elements)
+assert not any(t == "button" and "data-action" in d for t,d in page.elements)
+
 assert not page.find("a", href="/?page=login"), "Staff entry visible after identification"
 csrf = page.find("input", name="csrf")[0]["value"]
 status, _, _ = get("?page=student-logout", {"csrf": csrf})

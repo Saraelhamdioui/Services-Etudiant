@@ -39,10 +39,12 @@
   const run = async task => {
     if (busy) return;
     busy = true; main.setAttribute('aria-busy','true'); message();
+    for (const choice of main.querySelectorAll('input[data-action], input[data-tracking-action]')) choice.disabled = true;
     try { await task(); }
     catch (err) { message(err instanceof Error ? err.message : 'Une erreur est survenue.', true); }
     finally {
       busy = false; main.setAttribute('aria-busy','false');
+      for (const choice of main.querySelectorAll('input[data-action], input[data-tracking-action]')) choice.disabled = false;
       for (const el of main.querySelectorAll('[data-submit]')) { el.disabled = false; el.removeAttribute('aria-busy'); }
     }
   };
@@ -102,7 +104,7 @@
     link.download = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || 'document.pdf';
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(objectUrl),30000);
   };
-  // ---- Identification automatique : plus de bouton, les 4 démarches apparaissent sous le formulaire ----
+  // ---- Identification automatique : plus de bouton, les 3 démarches apparaissent sous le formulaire ----
   const IDLE_STATUS = 'Les démarches se déverrouillent automatiquement.';
   let idTimer, okKey = null, failedKey = null;
   const idForm = () => shell().querySelector('[data-identity-form]');
@@ -174,20 +176,50 @@
     const f = event.target.closest?.('[data-identity-form]');
     if (f && event.key === 'Enter') { event.preventDefault(); onIdentityInput(f,true); }
   });
-  const markAction = page => { for (const btn of shell().querySelectorAll('[data-action]')) btn.setAttribute('aria-pressed',String(btn.dataset.action === page)); };
-  main.addEventListener('click',event => {
-    const action = event.target.closest('[data-action]');
-    if (action) {
-      event.preventDefault(); if (busy) return;
-      markAction(action.dataset.action); panel().replaceChildren(); panel().hidden=false;
-      run(() => load(route(action.dataset.action))); return;
+  const trackingPages = new Set(['student-demandes','student-suivi']);
+  const markAction = page => {
+    const primary = trackingPages.has(page) ? 'student-followup' : page;
+    for (const choice of shell().querySelectorAll('input[data-action]')) {
+      choice.checked = choice.dataset.action === primary;
     }
+    const tracking = shell().querySelector('[data-tracking-options]');
+    if (tracking) tracking.hidden = primary !== 'student-followup';
+    for (const choice of shell().querySelectorAll('input[data-tracking-action]')) {
+      choice.checked = choice.dataset.trackingAction === page;
+    }
+  };
+  const clearActionPanel = () => {
+    const target = panel();
+    if (target) { target.replaceChildren(); target.hidden = true; }
+  };
+  const chooseAction = page => {
+    if (busy || shell().dataset.identified !== '1') return;
+    markAction(page);
+    clearActionPanel();
+    if (page === 'student-followup') { message(); return; }
+    if (!['student-depot','student-reclamation',...trackingPages].includes(page)) return;
+    run(async () => {
+      try { await load(route(page)); }
+      catch (err) {
+        // Permet de sélectionner à nouveau la même démarche après une erreur réseau.
+        markAction(trackingPages.has(page) ? 'student-followup' : '');
+        clearActionPanel();
+        throw err;
+      }
+    });
+  };
+  main.addEventListener('change', event => {
+    const choice = event.target.closest?.('input[data-action], input[data-tracking-action]');
+    if (!choice || !choice.checked) return;
+    chooseAction(choice.dataset.action || choice.dataset.trackingAction);
+  });
+  main.addEventListener('click',event => {
     const anchor = event.target.closest('[data-action-panel] a');
     if (!anchor) return;
     const url = new URL(anchor.href), page = url.searchParams.get('page');
     if (url.origin !== location.origin || !['student','student-depot','student-demandes','student-reclamation','student-suivi','student-document'].includes(page)) return;
     event.preventDefault(); if (busy) return;
-    if (page === 'student') { panel().replaceChildren(); panel().hidden=true; markAction(''); focusSection(shell().querySelector('#actions-title')); return; }
+    if (page === 'student') { clearActionPanel(); markAction(''); focusSection(shell().querySelector('#actions-title')); return; }
     if (page === 'student-document') { run(() => download(url)); return; }
     markAction(page); run(() => load(url));
   });

@@ -330,3 +330,53 @@
   }
   .portal-public .academic-portal { padding-top: 26px; }
 }
+
+/* Trois démarches, sélection native et suivi progressif. */
+.academic-portal .space-action > .portal-choice-input {
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  padding: 0;
+  margin: 0 4px 0 0;
+  flex: 0 0 19px;
+  appearance: auto;
+  accent-color: #42634f;
+  cursor: pointer;
+}
+.academic-portal .space-action:has(.portal-choice-input:checked) {
+  background: #f6f0e5;
+  border: 0;
+  border-bottom: 1px solid #e0d7c9;
+  box-shadow: none;
+}
+.academic-portal .space-action:has(.portal-choice-input:checked) .icon-box {
+  background: #42634f;
+  color: #fff;
+}
+.academic-portal .space-action:has(.portal-choice-input:focus-visible) {
+  outline: 2px solid #a37e56;
+  outline-offset: -2px;
+}
+.academic-portal .space-action:has(.portal-choice-input:disabled) {
+  cursor: wait;
+}
+.academic-portal .tracking-options {
+  margin: 19px 0 0;
+  padding: 12px 17px 4px;
+  min-width: 0;
+  border: 1px solid #e0d7c9;
+  border-radius: 9px;
+  background: #faf7f0;
+}
+.academic-portal .tracking-options legend {
+  padding: 0 7px;
+  color: #514e44;
+  font-size: 13px;
+  font-weight: 700;
+}
+.academic-portal .tracking-options .space-action-grid { border-top: 0; }
+.academic-portal .tracking-options .space-action:last-child { border-bottom: 0; }
+.academic-portal .tracking-options .space-action { padding-block: 11px; }
+@media (max-width: 480px) {
+  .academic-portal .tracking-options { padding-inline: 9px; }
+}
