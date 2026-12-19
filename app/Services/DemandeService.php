@@ -7,6 +7,7 @@ final class DemandeService {
     public function champs():array { return $this->demandes->champsParType(); }
     public function annees():array { return $this->demandes->anneesUniversitaires(); }
     public function anneeCourante():?array { return $this->demandes->anneeCourante(); }
+    public function modules(int $idEtudiant):array { return $this->demandes->modulesDisponibles($idEtudiant); }
     public function encadrants():array { return $this->demandes->encadrantsEnsa(); }
     public function findType(int $id):?array { foreach($this->demandes->types() as $t) if((int)$t['id_type_document']===$id) return $t; return null; }
     /**
@@ -24,14 +25,14 @@ final class DemandeService {
                 if(!$needed) { $old[$code]=''; continue; }
                 $required=$needed;
             }
-            if($typeCode==='CONVENTION' && $code==='annee_universitaire') $required=true;
+            if(in_array($typeCode,['CONVENTION','SCOLARITE','REUSSITE'],true) && $code==='annee_universitaire') $required=true;
             if($raw==='') { if($required) $errors[$code]='Le champ « '.$label.' » est obligatoire.'; continue; }
             if($c['type_valeur']==='DATE') {
                 $d=\DateTimeImmutable::createFromFormat('!Y-m-d',$raw);
                 if(!$d || $d->format('Y-m-d')!==$raw || (int)$d->format('Y')<2000 || (int)$d->format('Y')>2100) { $errors[$code]='Le champ « '.$label.' » doit être une date valide.'; continue; }
                 $byCode[$code]=$d;
-            } elseif($c['type_valeur']==='SELECT') {
-                if(!in_array($raw,$options[$code]??[],true)) { $errors[$code]='Veuillez choisir une valeur valide pour « '.$label.' ».'; continue; }
+            } elseif($c['type_valeur']==='SELECT' || ($typeCode==='NOTES' && $code==='nom_module')) {
+                if(!in_array($raw,$options[$code]??[],true)) { $errors[$code]=$code==='nom_module'?'Choisissez un module suivi dont les résultats sont disponibles.':'Veuillez choisir une valeur valide pour « '.$label.' ».'; continue; }
             } else {
                 $len=preg_match_all('/./su',$raw);
                 $max=$code==='sujet_stage'?2000:150;

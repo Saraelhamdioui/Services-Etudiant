@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../public/assets/app.js'),'utf8');
+const context={};
+vm.createContext(context);
+vm.runInContext(source.slice(source.indexOf('function moduleChoices'),source.indexOf("document.addEventListener('change'",source.indexOf('function moduleChoices')))+'\nthis.filter=moduleChoices;this.sync=syncComplaintObject;',context);
+const option=(year,semester,name)=>({dataset:{moduleYear:year,moduleSemester:semester},name});
+const opts=[option('2025-2026','S1','Analyse numérique'),option('2025-2026','S2','Analyse 4'),option('2026-2027','S1','Réseaux informatiques')];
+assert.equal(context.filter(opts,'2025-2026','S2')[0].name,'Analyse 4');
+assert.equal(context.filter(opts,'2026-2027','S2').length,0);
+assert.equal(context.filter(opts,'','').length,0);
+const input={value:'Sujet test'},wrapper={querySelector:()=>input};
+const select={value:'AUTRE',form:{querySelector:()=>wrapper}};
+context.sync(select);
+assert.equal(wrapper.hidden,false);assert.equal(input.required,true);assert.equal(input.disabled,false);
+select.value='RETARD';context.sync(select);
+assert.equal(wrapper.hidden,true);assert.equal(input.required,false);assert.equal(input.disabled,true);assert.equal(input.value,'');
+console.log('PASS: module filtering by year and semester, conditional custom complaint subject.');

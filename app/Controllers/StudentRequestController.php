@@ -34,20 +34,30 @@ final class StudentRequestController {
             $currentYear=$this->demandes->anneeCourante();
             if($type['code']==='CONVENTION' && $currentYear) $posted['annee_universitaire']=$currentYear['libelle'];
             $options=['annee_universitaire'=>array_column($this->demandes->annees(),'libelle'),'encadrant_ensa'=>array_column($this->demandes->encadrants(),'nom'),'type_releve'=>['COMPLET','ANNEE','SEMESTRE','MODULE'],'semestre'=>['S1','S2']];
+            if($type['code']==='NOTES' && ($posted['type_releve']??'')==='MODULE') {
+                $options['nom_module']=[];
+                foreach($this->demandes->modules((int)$student['id_etudiant']) as $module) {
+                    if($module['annee']===($posted['annee_universitaire']??null) && $module['semestre']===($posted['semestre']??null)) $options['nom_module'][]=$module['module'];
+                }
+            }
             [$fieldErrors,$values,$old['champs']]=$this->demandes->validateFields($this->demandes->champs()[(int)$type['id_type_document']]??[],$posted,$options,$type['code']);
             foreach($fieldErrors as $code=>$message) $errors['champ_'.$code]=$message;
         }
         if($errors) { http_response_code(422); $this->render($student,$old,$errors,''); return; }
         // Envoi direct : la saisie vient d'être validée côté serveur, on enregistre sans étape intermédiaire.
-        $this->store($student,$type,$values,$this->inline());
+        $this->store($student,$type,$values,$old);
     }
-    /** Requête envoyée par la page étudiant (JavaScript) : la confirmation est renvoyée dans la même réponse, sans redirection. */
-    private function inline():bool { return ($_SERVER['HTTP_X_REQUESTED_WITH']??'')==='fetch'; }
-    /** Enregistre la demande (service issu du type, jamais du navigateur) puis affiche la confirmation. */
-    private function store(array $student,array $type,array $values,bool $inline):void {
-        $id=$this->demandes->create((int)$student['id_etudiant'],$type,$values);
-        unset($_SESSION['depot_pending']);
-        $_SESSION['depot_confirmation']=['id'=>$id,'etudiant'=>(int)$student['id_etudiant'],'filiere'=>$student['filiere'],'until'=>time()+900];
+    private function store(array $student,array $type,array $values,array $old):void {
+        try {
+            $id=$this->demandes->create((int)$student['id_etudiant'],$type,$values);
+        } catch (\DomainException $e) {
+            unset($_SESSION['depot_pending']);
+            http_response_code(422);
+            $this->render($student,$old,[],$e->getMessage());
+            return;
+        }
+        $reference='DEM-'.$id;
+        $document=(string)$type['libelle'];
         // Une tentative d'envoi après l'enregistrement, jamais lors de l'affichage du reçu.
         try {
             $saved=$this->demandes->findForStudent((int)$id,(int)$student['id_etudiant']);
@@ -57,13 +67,8 @@ final class StudentRequestController {
                 $this->notifications->send($student['email'],'Confirmation de dépôt - '.$reference,$message,(int)$id,null,'DEMANDE_DEPOSEE');
             }
         } catch (\Throwable $e) { error_log('Notification dépôt demande '.$id.' : '.$e->getMessage()); }
-        if(!$inline) redirect('student-depot-confirmation');
-        $this->showConfirmation($student,(int)$id);
-    }
-    private function showConfirmation(array $student,int $id):void {
-        $demande=$this->demandes->findForStudent($id,(int)$student['id_etudiant']);
-        if(!$demande) redirect('student-depot');
-        view('student/request-confirmation',['title'=>'Demande enregistrée','demande'=>$demande,'student'=>$student,'filiere'=>$student['filiere']]);
+        // La référence est affichée dans la réponse, pas stockée dans la session.
+        StudentController::completed('demande',$reference,$document);
     }
     public function recap():void {
         [$student,$p]=$this->pending();
@@ -90,7 +95,7 @@ final class StudentRequestController {
         [$student,$p]=$this->pending();
         $type=$p?$this->demandes->findType((int)$p['type']):null;
         if(!$p||!$type) { unset($_SESSION['depot_pending']); redirect('student-depot'); }
-        $this->store($student,$type,$p['values'],false);
+        $this->store($student,$type,$p['values'],$p['old']);
     }
     /** Saisie en attente de confirmation, valable 15 min et uniquement pour l'étudiant dont la session est ouverte. */
     private function pending():array {
@@ -99,14 +104,10 @@ final class StudentRequestController {
         return [$student,$p];
     }
     public function confirmation():void {
-        $student=$this->requireStudent();
-        $c=$_SESSION['depot_confirmation']??null;
-        if(!$student||!is_array($c)||($c['until']??0)<=time()||(int)($student['id_etudiant']??0)!==(int)($c['etudiant']??0)) { unset($_SESSION['depot_confirmation']); redirect('student-depot'); }
-        $demande=$this->demandes->findForStudent((int)$c['id'],(int)$c['etudiant']);
-        if(!$demande) redirect('student-depot');
-        view('student/request-confirmation',['title'=>'Demande enregistrée','demande'=>$demande,'student'=>$student,'filiere'=>$student['filiere']]);
+        // Les reçus ne sont plus conservés en session.
+        redirect('student');
     }
     private function render(array $student,array $old,array $errors,string $general):void {
-        view('student/request',['title'=>'Déposer une demande','student'=>$student,'old'=>$old,'errors'=>$errors,'general'=>$general,'types'=>$this->demandes->types(),'champs'=>$this->demandes->champs(),'annees'=>$this->demandes->annees(),'anneeCourante'=>$this->demandes->anneeCourante(),'encadrants'=>$this->demandes->encadrants()]);
+        view('student/request',['title'=>'Déposer une demande','student'=>$student,'old'=>$old,'errors'=>$errors,'general'=>$general,'types'=>$this->demandes->types(),'champs'=>$this->demandes->champs(),'annees'=>$this->demandes->annees(),'anneeCourante'=>$this->demandes->anneeCourante(),'encadrants'=>$this->demandes->encadrants(),'modules'=>$this->demandes->modules((int)$student['id_etudiant'])]);
     }
 }

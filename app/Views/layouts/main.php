@@ -63,38 +63,23 @@ $isInternalSpace = (
 
         <nav aria-label="Navigation principale">
 
-            <a class="home-link" href="<?=url()?>"><?=icon('home')?> Accueil</a>
+            <?php if ($studentSession && !$isInternalSpace): ?>
+                <form class="student-session-form" method="post" action="<?=url('student-logout')?>">
+                    <?=csrf_field()?>
+                    <button type="submit" class="home-link home-reset"><?=icon('home')?> Accueil</button>
+                </form>
+            <?php else: ?>
+                <a class="home-link" href="<?=url()?>"><?=icon('home')?> Accueil</a>
+            <?php endif; ?>
 
-            <?php if ((!$studentSession && (in_array($page, ['home', 'student', 'verify'], true) || !$isStudentSpace)) || $isInternalSpace): ?>
+            <?php if ((!$studentSession && (in_array($page, ['home', 'student', 'verify'], true) || $template === 'student/index' || !$isStudentSpace)) || $isInternalSpace): ?>
                 <a class="nav-button"
                    href="<?=url(isset($user) && $user ? ($user['role_compte'] === 'ADMIN' ? 'admin' : 'agent') : 'login')?>">
                     <?=icon('lock')?> Personnel administratif
                 </a>
             <?php endif; ?>
 
-            <?php if ($studentSession && !$isInternalSpace): ?>
 
-                <form class="student-session-form"
-                      method="post"
-                      action="<?=url('student-logout')?>">
-
-                    <?=csrf_field()?>
-
-                    <button type="submit"
-                            class="nav-button student-logout"
-                            aria-label="Effacer mon identification">
-
-                        <?=icon('logout')?> Terminer ma visite
-
-                        <span class="student-logout-name">
-                            (<?=e($studentSession['prenom'])?>)
-                        </span>
-
-                    </button>
-
-                </form>
-
-            <?php endif; ?>
 
         </nav>
 

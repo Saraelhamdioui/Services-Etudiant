@@ -9,7 +9,7 @@ def reject(name,sql):
     try: c.execute(sql)
     except sqlite3.IntegrityError: c.rollback();print('PASS',name);return
     c.rollback();raise AssertionError(name)
-check('16 tables',c.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]==16)
+check('19 tables',c.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]==19)
 check('4 views',c.execute("SELECT count(*) FROM sqlite_master WHERE type='view'").fetchone()[0]==4)
 check('101 fictitious students',c.execute('SELECT count(*) FROM etudiants').fetchone()[0]==101)
 check('3 internal accounts',c.execute('SELECT count(*) FROM comptes_internes').fetchone()[0]==3)

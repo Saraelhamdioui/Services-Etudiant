@@ -11,8 +11,8 @@ try {
  $pdo->exec("CREATE DATABASE IF NOT EXISTS `$db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
  $pdo->exec("USE `$db`");
  if($pdo->query('SHOW FULL TABLES')->fetch()) throw new RuntimeException('La base contient déjà des objets. Installation annulée pour protéger les données. Choisissez une nouvelle base vide.');
- foreach(['schema.sql','triggers.sql','seed.sql'] as $name) {
+ foreach(['schema.sql','triggers.sql','seed.sql','regles_academiques.sql','modules_academiques.sql'] as $name) {
   foreach(explode(';',file_get_contents(__DIR__.'/'.$name)) as $sql) if(trim($sql)!=='') $pdo->exec($sql);
  }
- echo "Installation terminée : 16 tables, 4 vues, 2 triggers, 4 modèles PDF, 101 étudiants, 3 comptes internes.\n";
+ echo "Installation terminée : 19 tables, 4 vues, 2 triggers, 4 modèles PDF, 101 étudiants, 3 comptes internes.\n";
 } catch(Throwable $e) {fwrite(STDERR,"Installation interrompue : ".$e->getMessage()."\nEn cas d'installation partielle, utilisez une nouvelle base vide.\n");exit(1);}

@@ -3,15 +3,29 @@ namespace App\Services;
 use App\Core\Database;
 final class ComplaintService {
  public function __construct(private Database $db, private NotificationService $notifications) {}
+ public static function reasons():array { return ['RETARD'=>'Retard de traitement','DOCUMENT'=>'Document délivré','ERREUR'=>'Erreur dans le dossier','AUTRE'=>'Autre']; }
+ public static function resolveSubject(string $reason,string $custom):string {
+  $reasons=self::reasons();
+  if(!isset($reasons[$reason])) throw new \InvalidArgumentException('Choisissez l’objet de votre réclamation.');
+  $subject=$reason==='AUTRE'?trim($custom):$reasons[$reason];
+  $len=preg_match_all('/./us',$subject);
+  if($len===false||$len<3||$len>150) throw new \InvalidArgumentException('Précisez l’objet de votre réclamation (3 à 150 caractères).');
+  return $subject;
+ }
  private function length(string $value): int { return preg_match_all('/./us',$value) ?: 0; }
  public function create(int $studentId,int $requestId,string $subject,string $reason,string $description): int {
-  $subject=trim($subject);$description=trim($description);
-  if($this->length($subject)>150||$this->length($subject)<3||$this->length($description)<10||$this->length($description)>10000||!in_array($reason,['RETARD','DOCUMENT','ERREUR','AUTRE'],true)) throw new \InvalidArgumentException('Vérifiez les champs de la réclamation.');
+  $subject=self::resolveSubject($reason,$subject);$description=trim($description);
+  if($this->length($description)<10||$this->length($description)>10000) throw new \InvalidArgumentException('Vérifiez les champs de la réclamation.');
   $row=$this->db->all('SELECT d.id_demande,e.email FROM demandes d JOIN etudiants e ON e.id_etudiant=d.id_etudiant WHERE d.id_demande=? AND d.id_etudiant=?',[$requestId,$studentId])[0]??null;
   if(!$row) throw new \RuntimeException('Demande introuvable.');
-  $id=$this->db->insert('INSERT INTO reclamations(id_demande,objet,motif,description) VALUES (?,?,?,?)',[$requestId,$subject,$reason,$description]);
-  $this->db->execute('INSERT INTO historique_actions(id_compte,action_code,objet_type,objet_id) VALUES (NULL,?,?,?)',['DEPOT_RECLAMATION','RECLAMATION',$id]);
-  $this->notifications->send($row['email'],'Réclamation enregistrée','Votre réclamation « '.$subject.' » a bien été enregistrée. Référence : REC-'.$id.'.',null,$id,'DEPOT_RECLAMATION');
+  $id=$this->db->transaction(function(Database $db)use($requestId,$subject,$reason,$description):int{
+   $id=$db->insert('INSERT INTO reclamations(id_demande,objet,motif,description) VALUES (?,?,?,?)',[$requestId,$subject,$reason,$description]);
+   $db->execute('INSERT INTO historique_actions(id_compte,action_code,objet_type,objet_id) VALUES (NULL,?,?,?)',['DEPOT_RECLAMATION','RECLAMATION',$id]);
+   return $id;
+  });
+  try {
+   $this->notifications->send($row['email'],'Réclamation enregistrée','Votre réclamation « '.$subject.' » a bien été enregistrée. Référence : REC-'.$id.'.',null,$id,'DEPOT_RECLAMATION');
+  } catch(\Throwable $e) { error_log('Notification réclamation '.$id.' : '.$e->getMessage()); }
   return $id;
  }
  public function reply(int $id,int $service,int $agentId,string $reply): void {

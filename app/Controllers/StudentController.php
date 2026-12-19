@@ -36,6 +36,13 @@ final class StudentController {
         $titles=['verify'=>'Vérifier votre identité','student-demandes'=>'Mes demandes','student-reclamation'=>'Réclamations','student-suivi'=>'Suivi des réclamations'];
         view('student/verify',['title'=>$titles[$page],'error'=>$error,'student'=>$student,'page'=>$page,'rows'=>$rows]);
     }
+    public static function completed(string $kind,string $reference,string $document=''):void {
+        StudentSession::logout();
+        view('student/index',[
+            'title'=>'Démarches universitaires','student'=>null,'error'=>'',
+            'receipt'=>['kind'=>$kind,'reference'=>$reference,'document'=>$document]
+        ]);
+    }
     private function renderSpace(?array $student,string $error=''):void {
         view('student/index',['title'=>'Démarches universitaires','student'=>$student,'error'=>$error]);
     }

@@ -13,6 +13,17 @@
         <div class="portal-form-column">
             <div data-space-message role="status" hidden></div>
             <div class="portal-sheet">
+                <?php if (!empty($receipt)): ?>
+                    <div class="submission-receipt" data-submission-receipt role="status" tabindex="-1">
+                        <span class="submission-receipt-icon"><?=icon('check')?></span>
+                        <div>
+                            <h2><?=($receipt['kind']==='reclamation'?'Votre réclamation a bien été enregistrée.':'Votre demande a bien été déposée.')?></h2>
+                            <?php if ($receipt['document']!==''): ?><p><?=e($receipt['document'])?></p><?php endif; ?>
+                            <p>Référence : <strong class="submission-reference"><?=e($receipt['reference'])?></strong></p>
+                            <p>Conservez cette référence pour le suivi.</p>
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <div class="student-flow" aria-label="Progression de votre démarche">
                     <span class="flow-step is-current" data-step="identity"><b><?=icon('users')?></b> Identification</span>
                     <span class="flow-connector" aria-hidden="true"></span>

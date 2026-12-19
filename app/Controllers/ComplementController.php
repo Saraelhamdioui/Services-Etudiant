@@ -16,16 +16,34 @@ final class ComplementController {
  }
  private function selectedType():int { return (int)(filter_var($_GET['type']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:0); }
  private function studentForm(array $s):void {
-  $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
-  $error='';$success='';$requests=$this->db->all("SELECT id_demande,document,date_depot,statut FROM v_demandes WHERE id_etudiant=? AND statut IN ('EN_ATTENTE','ACCEPTEE','REFUSEE','TRAITEE') ".($type?' AND id_type_document=?':'')." ORDER BY date_depot DESC",$params);
-  if($_SERVER['REQUEST_METHOD']==='POST')try{if($type&&!in_array((int)($_POST['id_demande']??0),array_map('intval',array_column($requests,'id_demande')),true))throw new \InvalidArgumentException('Choisissez une demande correspondant au document sélectionné.');$id=$this->complaints->create((int)$s['id_etudiant'],(int)($_POST['id_demande']??0),input('objet'),input('motif'),input('description'));$success='Votre réclamation a été enregistrée. Référence REC-'.$id.'.';}catch(\Throwable $e){$error=$e instanceof \InvalidArgumentException||$e instanceof \RuntimeException?$e->getMessage():'Impossible d’enregistrer la réclamation.';}
-  view('student/reclamation-form',['title'=>'Déposer une réclamation','student'=>$s,'requests'=>$requests,'error'=>$error,'success'=>$success,'selectedType'=>$type]);
+  $type=$this->selectedType();
+  $params=[(int)$s['id_etudiant']];
+  if($type)$params[]=$type;
+  $error='';
+  $requests=$this->db->all("SELECT id_demande,document,date_depot,statut FROM v_demandes WHERE id_etudiant=? AND statut IN ('EN_ATTENTE','ACCEPTEE','REFUSEE','TRAITEE') ".($type?' AND id_type_document=?':'')." ORDER BY date_depot DESC",$params);
+  $old=['id_demande'=>'','objet'=>'','motif'=>'','description'=>''];
+  if($_SERVER['REQUEST_METHOD']==='POST'){
+   foreach($old as $key=>$value) $old[$key]=input($key);
+   try {
+    $requestId=(int)$old['id_demande'];
+    if(!in_array($requestId,array_map('intval',array_column($requests,'id_demande')),true))
+     throw new \InvalidArgumentException('Choisissez une demande vous appartenant.');
+    $id=$this->complaints->create((int)$s['id_etudiant'],$requestId,$old['objet'],$old['motif'],$old['description']);
+   } catch(\Throwable $e){
+    http_response_code(422);
+    $error=$e instanceof \InvalidArgumentException||$e instanceof \RuntimeException?$e->getMessage():'Impossible d’enregistrer la réclamation.';
+   }
+   if($error===''){
+    StudentController::completed('reclamation','REC-'.$id);
+    return;
+   }
+  }
+  view('student/reclamation-form',['title'=>'Déposer une réclamation','student'=>$s,'requests'=>$requests,'error'=>$error,'selectedType'=>$type,'old'=>$old]);
  }
  private function studentList(array $s):void {
   $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
   $rows=$this->db->all('SELECT r.*,d.id_demande,t.libelle AS document,rr.texte_reponse,rr.date_reponse FROM reclamations r JOIN demandes d ON d.id_demande=r.id_demande JOIN types_documents t ON t.id_type_document=d.id_type_document LEFT JOIN reponses_reclamations rr ON rr.id_reclamation=r.id_reclamation WHERE d.id_etudiant=?'.($type?' AND d.id_type_document=?':'').' ORDER BY r.date_depot DESC',$params);
-  $notifications=$this->db->all('SELECT n.* FROM notifications n JOIN reclamations r ON r.id_reclamation=n.id_reclamation JOIN demandes dr ON dr.id_demande=r.id_demande WHERE dr.id_etudiant=?'.($type?' AND dr.id_type_document=?':'').' ORDER BY n.id_notification DESC LIMIT 100',$params);
-  view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'notifications'=>$notifications,'selectedType'=>$type]);
+  view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'selectedType'=>$type]);
  }
  private function studentRequests(array $s):void {
   $raw=$_GET['reference']??'';

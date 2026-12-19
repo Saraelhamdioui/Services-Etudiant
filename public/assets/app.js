@@ -12,6 +12,23 @@ for (const form of document.querySelectorAll('form[data-confirm]')) {
     if (!window.confirm(form.dataset.confirm)) event.preventDefault();
   });
 }
+// The form returns the selected student's modules only. Filter again by year and semester.
+function moduleChoices(options, year, semester) {
+  return options.filter(o => o.dataset.moduleYear === year && o.dataset.moduleSemester === semester);
+}
+function syncComplaintObject(select) {
+  const wrapper = select.form?.querySelector('[data-custom-complaint-object]');
+  if (!wrapper) return;
+  const input = wrapper.querySelector('input');
+  const custom = select.value === 'AUTRE';
+  wrapper.hidden = !custom;
+  input.disabled = !custom;
+  input.required = custom;
+  if (!custom) input.value = '';
+}
+document.addEventListener('change', event => {
+  if (event.target.matches?.('[data-complaint-reason]')) syncComplaintObject(event.target);
+});
 // Espace étudiant : formulaires de demande dynamiques.
 document.documentElement.classList.add('js');
 function initRequestForm(root = document) {
@@ -29,6 +46,43 @@ function initRequestForm(root = document) {
     if (message) { input.setAttribute('aria-invalid', 'true'); if (slot) input.setAttribute('aria-describedby', slot.id); }
     else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
   };
+  const moduleSources = new WeakMap();
+  const syncModuleFields = group => {
+    if (!group || group.dataset.typeCode !== 'NOTES') return;
+    const moduleSelect = group.querySelector('[data-module-select]');
+    const year = group.querySelector('[data-code="annee_universitaire"]');
+    const semester = group.querySelector('[data-code="semestre"]');
+    const scope = group.querySelector('[data-code="type_releve"]')?.value;
+    if (!moduleSelect || !year || !semester) return;
+    if (!moduleSources.has(group)) moduleSources.set(group, {
+      modules: [...moduleSelect.options].filter(o => o.value).map(o => o.cloneNode(true)),
+      years: [...year.options].filter(o => o.value).map(o => o.cloneNode(true)),
+      semesters: [...semester.options].filter(o => o.value).map(o => o.cloneNode(true))
+    });
+    const source = moduleSources.get(group);
+    const inModuleMode = scope === 'MODULE';
+    const populate = (select, options, prompt, preserve = true) => {
+      const previous = preserve ? select.value : '';
+      const blank = document.createElement('option');
+      blank.value = ''; blank.textContent = prompt;
+      select.replaceChildren(blank, ...options.map(o => o.cloneNode(true)));
+      select.value = options.some(o => o.value === previous) ? previous : '';
+    };
+    const yearOptions = inModuleMode ? source.years.filter(o => source.modules.some(m => m.dataset.moduleYear === o.value)) : source.years;
+    populate(year, yearOptions, inModuleMode && !yearOptions.length ? 'Aucune année avec des modules disponibles' : 'Choisir une année universitaire');
+    const semesterOptions = inModuleMode ? source.semesters.filter(o => source.modules.some(m => m.dataset.moduleYear === year.value && m.dataset.moduleSemester === o.value)).map(o => {
+      const clone = o.cloneNode(true);
+      const m = source.modules.find(m => m.dataset.moduleYear === year.value && m.dataset.moduleSemester === o.value);
+      clone.textContent = o.value + ' de l’année · ' + m.dataset.moduleProgram + ' S' + m.dataset.moduleCycle;
+      return clone;
+    }) : source.semesters;
+    populate(semester, semesterOptions, inModuleMode && !year.value ? 'Choisir d’abord une année' : 'Choisir un semestre');
+    const options = inModuleMode ? moduleChoices(source.modules,year.value,semester.value) : [];
+    const key = year.value + '|' + semester.value;
+    const preserve = source.lastKey === undefined || source.lastKey === key;
+    populate(moduleSelect, options, !year.value || !semester.value ? 'Choisir d’abord l’année et le semestre' : options.length ? 'Choisir un module' : 'Aucun module disponible', preserve);
+    source.lastKey = key;
+  };
   const updateReleveFields = group => {
     if (!group || group.dataset.typeCode !== 'NOTES') return;
     const select = group.querySelector('[data-code="type_releve"]');
@@ -42,6 +96,7 @@ function initRequestForm(root = document) {
         if (!visible) { field.value = ''; setError(field, ''); }
       }
     }
+    syncModuleFields(group);
   };
   const showType = () => {
     const current = selected();
@@ -84,6 +139,7 @@ function initRequestForm(root = document) {
     input.addEventListener('input', () => { if (input.getAttribute('aria-invalid')) setError(input, fieldError(input)); });
     input.addEventListener('change', () => {
       if (input.dataset.code === 'type_releve') updateReleveFields(input.closest('[data-type-fields]'));
+      else if (['annee_universitaire','semestre'].includes(input.dataset.code)) syncModuleFields(input.closest('[data-type-fields]'));
       if (input.getAttribute('aria-invalid')) setError(input, fieldError(input));
     });
   }

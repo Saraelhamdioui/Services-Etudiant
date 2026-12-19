@@ -9,8 +9,7 @@
             <input id="demande-reference" name="reference" type="text"
                    value="<?=e($reference)?>" placeholder="Ex. DEM-2026-000010"
                    maxlength="19" spellcheck="false" autocapitalize="characters"
-                   aria-describedby="reference-help" required>
-            <p id="reference-help" class="step-help">La recherche se lance automatiquement dès que la référence est renseignée.</p>
+                   required>
             <noscript><button class="btn primary" type="submit">Consulter le suivi</button></noscript>
             <div data-reference-result aria-live="polite" aria-atomic="true">
                 <?php if ($error!==''): ?>

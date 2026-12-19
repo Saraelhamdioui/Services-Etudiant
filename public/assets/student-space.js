@@ -79,7 +79,9 @@
     if (page === 'verify') { replaceShell(doc, 'Votre session a expiré. Veuillez renseigner à nouveau vos informations.'); return; }
     if (next) {
       replaceShell(doc);
-      if (next.dataset.identified === '1') focusSection(shell().querySelector('#actions-title'));
+      const receipt = shell().querySelector('[data-submission-receipt]');
+      if (receipt) focusSection(receipt);
+      else if (next.dataset.identified === '1') focusSection(shell().querySelector('#actions-title'));
       return;
     }
     if (response.status === 403 && !doc.querySelector('.student-session-form')) {
@@ -161,6 +163,7 @@
     } catch (err) { setStatus('La vérification n’a pas pu aboutir. Modifiez un champ pour réessayer.', 'error'); throw err; }
   });
   const onIdentityInput = (f, immediate) => {
+    shell().querySelector('[data-submission-receipt]')?.remove();
     clearTimeout(idTimer);
     const key = keyOf(f), ok = complete(f);
     if (shell().dataset.identified === '1' && key !== okKey) hideResults();   // les documents restent cohérents avec la saisie
