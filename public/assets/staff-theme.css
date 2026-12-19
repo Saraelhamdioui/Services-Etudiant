@@ -1,0 +1,155 @@
+/* Identité académique ENSA, limitée à la connexion et à l’administration. */
+:is(.portal-login,.portal-admin) {
+  --paper:#f3f0e8; --ink:#233447; --navy:#203247; --deep:#17283a;
+  --teal:#263b51; --muted:#676760; --line:#ddd7ca; --gold:#a67d52;
+  --walnut:#805735; --surface:#fdfbf7;
+  background:var(--paper); color:var(--ink);
+}
+:is(.portal-login,.portal-admin) .topbar { min-height:86px; padding:12px clamp(20px,3.3vw,58px); background:var(--surface); border-color:var(--line); }
+:is(.portal-login,.portal-admin) .brandmark { width:60px; height:60px; border:0; border-radius:5px; background:white; }
+:is(.portal-login,.portal-admin) .brandmark img { padding:1px; border-radius:5px; }
+:is(.portal-login,.portal-admin) .brand-accent { color:var(--walnut); }
+:is(.portal-login,.portal-admin) .brand small { color:#656761; letter-spacing:.85px; }
+:is(.portal-login,.portal-admin) .home-link { color:#5b5f5d; }
+:is(.portal-login,.portal-admin) .footer { background:var(--surface); border-color:var(--line); color:#70695f; padding:18px clamp(20px,4vw,64px); }
+:is(.portal-login,.portal-admin) .eyebrow { color:var(--walnut); }
+:is(.portal-login,.portal-admin) .icon-box { background:#eae2d4; color:var(--walnut); border-radius:9px; }
+:is(.portal-login,.portal-admin) .btn.primary { background:var(--navy); color:#fff; border:1px solid var(--navy); border-radius:8px; box-shadow:0 3px 8px #20324718; }
+:is(.portal-login,.portal-admin) .btn.primary:hover { background:#30495e; border-color:#30495e; }
+:is(.portal-login,.portal-admin) .btn.secondary { background:transparent; color:var(--navy); border:1px solid #d6cbbb; border-radius:8px; }
+:is(.portal-login,.portal-admin) .btn.secondary:hover { background:#eee6d8; }
+:is(.portal-login,.portal-admin) :is(a,button,input,select,textarea):focus-visible { outline:2px solid #956c44; outline-offset:3px; }
+:is(.portal-login,.portal-admin) input:not([type=hidden]),.portal-admin select,.portal-admin textarea {
+  background:#fffefa; color:var(--ink); border:1px solid #d7cfc0; border-radius:7px; font:inherit; font-size:14px; min-width:0;
+}
+:is(.portal-login,.portal-admin) input::placeholder { color:#80766a; }
+:is(.portal-login,.portal-admin) input:focus,.portal-admin select:focus,.portal-admin textarea:focus { border-color:#956c44; box-shadow:0 0 0 3px #a67d5218; }
+.portal-login #content {
+  display:grid; align-items:center; background-color:var(--paper);
+  background-image:linear-gradient(90deg,rgba(243,240,232,.97) 0%,rgba(243,240,232,.90) 24%,rgba(243,240,232,.72) 46%,rgba(243,240,232,.25) 85%),url('/assets/ensa-campus.jpg');
+  background-size:cover; background-position:center,center 48%; background-repeat:no-repeat;
+}
+.portal-login .auth-wrap { width:100%; max-width:1090px; grid-template-columns:1.05fr 1fr; margin:clamp(25px,5vw,76px) auto; min-height:510px; }
+.portal-login .auth-panel { padding:clamp(26px,4vw,48px); border-radius:0; justify-content:center; background:transparent; }
+.portal-login .auth-panel::before,.portal-login .auth-panel::after { display:none; }
+.portal-login .auth-campus-copy { margin-top:0; }
+.portal-login .auth-panel .eyebrow { color:var(--walnut); font-size:11px; letter-spacing:1.5px; }
+.portal-login .auth-panel h1 { font:400 clamp(37px,4.2vw,57px)/1.07 Georgia,"Times New Roman",serif; color:var(--navy); letter-spacing:-1.5px; margin:17px 0; }
+.portal-login .auth-panel h1 em { color:var(--walnut); font-weight:400; }
+.portal-login .auth-panel p { color:#514c43; font-size:14px; max-width:340px; }
+.portal-login .panel-footer { color:#514c43; border-top:1px solid #80573555; margin-top:32px; padding-top:13px; gap:12px; line-height:1.5; text-transform:none; letter-spacing:.35px; }
+.portal-login .auth-form { border-radius:14px; background:var(--surface); padding:clamp(28px,4vw,52px); box-shadow:0 16px 48px #20324722; }
+.portal-login .auth-form h2 { font:400 clamp(40px,4.2vw,51px)/1.14 Georgia,"Times New Roman",serif; letter-spacing:-1px; }
+.portal-login .auth-form > .eyebrow { margin-top:20px; }
+.portal-login .auth-form label { font-size:13px; color:#514c43; }
+.portal-login .auth-form input { min-height:48px; padding:12px 14px; }
+.portal-login #password { padding-right:49px; }
+.portal-login .eye { top:50%; transform:translateY(-50%); }
+.portal-login .auth-form form>.btn { min-height:48px; margin-top:25px; }
+.portal-admin .workspace { max-width:none; width:100%; grid-template-columns:248px minmax(0,1fr); min-height:calc(100vh - 148px); }
+.portal-admin .sidebar { padding:28px 17px 23px; background:#fbf9f4; border-color:var(--line); box-shadow:none; }
+.portal-admin .sidebar-label { color:var(--walnut); font-size:10px; letter-spacing:1.45px; padding:0 10px 12px; }
+.portal-admin .service-label { margin:0 0 25px; padding:15px 10px; border-block:1px solid #e6dfd2; gap:10px; }
+.portal-admin .service-label .icon-box { width:39px; height:39px; flex:none; }
+.portal-admin .service-label small,.portal-admin .profile small { color:#777064; font-size:11px; }
+.portal-admin .side-link { padding:12px; border-radius:8px; border:1px solid transparent; color:#5e625f; transition:background .16s,border-color .16s; }
+.portal-admin .side-link:hover { background:#f0ebe1; color:var(--ink); }
+.portal-admin .side-link.active { background:#eee6d8; border-color:#e1d5c4; box-shadow:inset 3px 0 #966c43; color:#26384a; }
+.portal-admin .side-link.active svg { color:var(--walnut); }
+.portal-admin .sidebar-end { border-top:1px solid #e3dbcf; padding-top:19px; margin-top:auto; }
+.portal-admin .avatar { border-radius:9px; width:40px; height:40px; flex:none; background:var(--navy); }
+.portal-admin .workspace-main { padding:32px clamp(22px,3.15vw,48px) 40px; min-width:0; }
+.portal-admin .workspace-heading { margin-bottom:24px; }
+.portal-admin .workspace-heading h1 { font:400 clamp(33px,3.5vw,48px)/1.12 Georgia,"Times New Roman",serif; letter-spacing:-1.1px; margin:4px 0 6px; }
+.portal-admin .admin-welcome { padding:30px 32px; min-height:184px; border-radius:13px; box-shadow:none; margin:0 0 24px; background:#203247; background-image:linear-gradient(90deg,#203247 0%,#203247 32%,#203247ef 50%,#20324794 77%,#20324722 100%),url('/assets/ensa-campus.jpg'); background-size:cover; background-position:center,center 48%; border:1px solid #233447; }
+.portal-admin .admin-welcome > div { max-width:560px; }
+.portal-admin .admin-welcome h2 { color:#fffdf7; font:400 clamp(29px,3vw,42px)/1.13 Georgia,"Times New Roman",serif; letter-spacing:-.65px; margin:0 0 12px; }
+.portal-admin .admin-welcome h2 em { color:#ebc599; font-weight:400; }
+.portal-admin .admin-welcome p { color:#f1e8d9; max-width:420px; }
+.portal-admin .admin-stats { grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:0 0 16px; }
+.portal-admin .stat { border:1px solid #e0d9cb; background:var(--surface); border-radius:11px; padding:17px 15px 14px; box-shadow:0 2px 5px #59452f06; }
+.portal-admin .stat > span { display:flex; align-items:center; gap:8px; color:#615d56; font-size:12px; min-height:34px; }
+.portal-admin .stat > span svg { background:#e9e8e3; color:var(--navy); padding:7px; width:32px; height:32px; border-radius:8px; }
+.portal-admin .stat strong { display:block; font:400 37px/1 Georgia,"Times New Roman",serif; color:var(--navy); margin:14px 0; }
+.portal-admin .stat small { color:#715234; padding-top:10px; border-top:1px solid #ece6d9; font-size:11px; }
+.portal-admin .stat small svg { color:currentColor; }
+.portal-admin .stat-link:hover { background:#fffdf9; border-color:#b79a73; transform:translateY(-3px); box-shadow:0 8px 20px #59452f0c; }
+.portal-admin :is(.panel,.table-card,.filters) { background:var(--surface); border:1px solid #dfd7c8; border-radius:11px; box-shadow:0 2px 8px #59452f07; }
+.portal-admin .table-card { margin-top:20px; }
+.portal-admin .table-heading { padding:17px 20px; min-height:64px; gap:12px; }
+.portal-admin :is(.table-heading h2,.panel h2,.account-intro h2) { color:var(--ink); font:400 22px/1.3 Georgia,"Times New Roman",serif; letter-spacing:-.25px; }
+.portal-admin .table-heading h2 { margin:0; }
+.portal-admin .table-scroll { max-width:100%; overflow-x:auto; scrollbar-color:#c8bcaa transparent; }
+.portal-admin table { color:#34414b; font-size:13px; }
+.portal-admin thead { background:#f1ede4; }
+.portal-admin th { color:#6c6153; font-size:11px; font-weight:700; }
+.portal-admin th,.portal-admin td { padding:15px 16px; border-color:#e7e0d4; }
+.portal-admin .table-scroll tbody tr:hover { background:#f5f0e6; }
+.portal-admin .mini-btn { background:var(--surface); color:var(--navy); border-color:#dcd2c1; font-size:12px; padding:8px 12px; border-radius:7px; }
+.portal-admin .mini-btn:hover { background:#eee5d6; color:#5e442e; }
+.portal-admin .mini-btn.danger { color:#914336; border-color:#e4c1b8; }
+.portal-admin .mini-btn.danger:hover { background:#f4e1dc; }
+.portal-admin .pill { border-radius:6px; padding:5px 10px; font-size:12px; line-height:1.35; }
+.portal-admin .pill.neutral { background:#eee9df; color:#746755; }
+.portal-admin :is(.status-en_attente,.status-en_cours) { background:#f7ecd3; color:#80551b; }
+.portal-admin :is(.status-acceptee,.status-envoyee,.state-good) { background:#e4eee2; color:#365c3d; }
+.portal-admin .status-traitee { background:#e6edf2; color:#32516b; }
+.portal-admin :is(.status-refusee,.status-echec) { background:#f4e1dc; color:#914336; }
+.portal-admin .filters { padding:18px 20px; }
+.portal-admin .filters .field { min-width:0; }
+.portal-admin .filters label,.portal-admin .account-form label { color:#514c43; font-size:12px; }
+.portal-admin .pager a { background:var(--surface); color:var(--navy); }
+.portal-admin .pager a:hover { background:#eee5d6; }
+.portal-admin .pager .current { background:var(--navy); color:#fff; border-color:var(--navy); }
+.portal-admin .panel { padding:20px; }
+.portal-admin .panel h2 { border-bottom:1px solid #e7e0d4; padding-bottom:13px; margin-bottom:17px; }
+.portal-admin .progress-row progress { accent-color:var(--navy); }
+.portal-admin .progress-row progress::-webkit-progress-bar { background:#e5dfd2; border-radius:8px; }
+.portal-admin .progress-row progress::-webkit-progress-value { background:var(--navy); border-radius:8px; }
+.portal-admin .longtext { background:#f5f0e6; border-color:#dfd7c8; }
+.portal-admin .kv { grid-template-columns:minmax(90px,130px) minmax(0,1fr); }
+.portal-admin .detail-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); }
+.portal-admin .empty svg,.portal-admin .backlink { color:var(--walnut); }
+.portal-admin .account-form { scroll-margin-top:20px; }
+.portal-admin .account-form form { padding:0 20px 24px; }
+.portal-admin .account-form .form-grid > div { min-width:0; }
+@media(max-width:1320px){.portal-admin .workspace{grid-template-columns:222px minmax(0,1fr)}}
+@media(max-width:1140px){.portal-admin .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){
+  .portal-admin .workspace{display:block}
+  .portal-admin .sidebar{padding:15px 18px; border-right:0; border-bottom:1px solid var(--line)}
+  .portal-admin .sidebar-label{display:none}
+  .portal-admin .service-label{padding:0 0 11px; border-top:0; margin:0 0 10px}
+  .portal-admin .sidebar nav{display:flex; overflow-x:auto; padding-bottom:4px}
+  .portal-admin .side-link{white-space:nowrap}
+  .portal-admin .sidebar-end{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:16px}
+  .portal-admin .workspace-main{padding:25px 20px 35px}
+  .portal-admin .two-col{grid-template-columns:1fr}
+  .portal-login .auth-wrap{grid-template-columns:1fr; max-width:570px}
+  .portal-login #content{background-image:linear-gradient(180deg,#f3f0e8e8,#f3f0e87a),url('/assets/ensa-campus.jpg');background-position:center}
+  .portal-login .auth-panel{border-radius:0; min-height:0; padding:12px 8px 25px}
+  .portal-login .auth-campus-copy{margin-top:0}
+  .portal-login .auth-form{border-radius:14px}
+}
+@media(max-width:540px){
+  :is(.portal-login,.portal-admin) .topbar{padding:10px 16px; gap:9px}
+  :is(.portal-login,.portal-admin) .brandmark{width:46px;height:46px}
+  .portal-admin .workspace-main{padding:22px 14px 30px}
+  .portal-admin .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
+  .portal-admin .stat{padding:12px 10px}
+  .portal-admin .stat > span{gap:5px;font-size:11px}
+  .portal-admin .stat > span svg{width:27px;height:27px;padding:5px}
+  .portal-admin .stat strong{font-size:32px}
+  .portal-admin .admin-welcome{padding:23px 19px;background-image:linear-gradient(90deg,#203247f7,#203247c7),url('/assets/ensa-campus.jpg')}
+  .portal-admin .filters,.portal-admin .panel{padding:14px}
+  .portal-admin .filters .field{flex-basis:100%}
+  .portal-admin .filters .actions-inline{width:100%}
+  .portal-admin .filters .actions-inline > *{flex:1}
+  .portal-admin .kv{grid-template-columns:1fr;gap:4px}
+  .portal-admin .kv dd{margin-bottom:9px}
+  .portal-admin .account-form form{padding:0 14px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portal-admin .stat-link,.portal-admin .side-link{transition:none}
+  .portal-admin .stat-link:hover{transform:none}
+}

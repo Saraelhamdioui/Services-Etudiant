@@ -4,6 +4,10 @@ $studentSession = \App\Services\StudentSession::current();
 $page = is_string($_GET['page'] ?? null) ? $_GET['page'] : 'home';
 $isPublicPortal = str_starts_with($template, 'student/');
 $isStudentSpace = $isPublicPortal;
+$isAgentSpace = str_starts_with($template,'agent/') || ($template==='staff/reclamations' && ($user['role_compte']??'')==='AGENT');
+
+$isAdminSpace = !$isPublicPortal && (($user['role_compte']??'')==='ADMIN' || str_starts_with($template, 'admin/'));
+$isLoginSpace = $template === 'auth/login';
 
 $isInternalSpace = (
     $page === 'login'
@@ -26,13 +30,22 @@ $isInternalSpace = (
 
     <link rel="stylesheet" href="/assets/style.css">
     <script src="/assets/app.js" defer></script>
+    <?php if ($isAgentSpace): ?>
+        <link rel="stylesheet" href="/assets/agent.css">
+    <?php endif; ?>
+    <?php if ($isAdminSpace): ?>
+        <link rel="stylesheet" href="/assets/admin.css">
+    <?php endif; ?>
+    <?php if ($isAdminSpace || $isLoginSpace): ?>
+        <link rel="stylesheet" href="/assets/staff-theme.css">
+    <?php endif; ?>
     <?php if ($isStudentSpace): ?>
         <link rel="stylesheet" href="/assets/student-space.css">
         <script src="/assets/student-space.js" defer></script>
     <?php endif; ?>
 </head>
 
-<body<?= $isPublicPortal ? ' class="portal-public"' : '' ?>>
+<body<?= $isPublicPortal ? ' class="portal-public"' : ($isAgentSpace ? ' class="portal-agent"' : ($isAdminSpace ? ' class="portal-admin"' : ($isLoginSpace ? ' class="portal-login"' : ''))) ?>>
 
     <a class="skip" href="#content">Aller au contenu</a>
 
@@ -72,7 +85,7 @@ $isInternalSpace = (
                 <a class="home-link" href="<?=url()?>"><?=icon('home')?> Accueil</a>
             <?php endif; ?>
 
-            <?php if ((!$studentSession && (in_array($page, ['home', 'student', 'verify'], true) || $template === 'student/index' || !$isStudentSpace)) || $isInternalSpace): ?>
+            <?php if (!$isLoginSpace && !$isAdminSpace && ((!$studentSession && (in_array($page, ['home', 'student', 'verify'], true) || $template === 'student/index' || !$isStudentSpace)) || $isInternalSpace)): ?>
                 <a class="nav-button"
                    href="<?=url(isset($user) && $user ? ($user['role_compte'] === 'ADMIN' ? 'admin' : 'agent') : 'login')?>">
                     <?=icon('lock')?> Personnel administratif

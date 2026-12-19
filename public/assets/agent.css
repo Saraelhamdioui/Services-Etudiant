@@ -50,3 +50,222 @@ progress::-moz-progress-bar{background:var(--teal)}
 .agent-modal blockquote{margin:14px 0 0;padding:10px 14px;border-left:3px solid #d9776f;background:#fff8f7;border-radius:0 9px 9px 0;font-size:13px;line-height:1.5;max-height:140px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
 .agent-modal .agent-modal-note{margin-top:12px;font-size:12px;color:var(--muted)}
 .agent-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* Identité ENSA : papier ivoire, bleu encre, brun chaleureux. Limitée aux agents. */
+.portal-agent {
+  --paper:#f3f0e8; --ink:#233447; --navy:#203247; --deep:#17283a;
+  --teal:#263b51; --muted:#676760; --line:#ddd7ca; --gold:#a67d52;
+  --agent-walnut:#805735; --agent-surface:#fdfbf7;
+  color:var(--ink); background:var(--paper);
+}
+.portal-agent .topbar {
+  min-height:86px; padding:12px clamp(20px,3.3vw,58px);
+  background:#fdfbf7; border-bottom:1px solid #ded7ca;
+}
+.portal-agent .topbar .brandmark { width:60px; height:60px; border:0; border-radius:5px; background:#fff; }
+.portal-agent .brandmark img { padding:1px; border-radius:5px; }
+.portal-agent .brand-accent { color:var(--agent-walnut); }
+.portal-agent .brand small { color:#656761; letter-spacing:.85px; }
+.portal-agent .topbar .nav-button {
+  color:#634d37; border:1px solid #d6cbbb; border-radius:8px;
+  background:transparent; padding:10px 14px;
+}
+.portal-agent .topbar .nav-button:hover { background:#f0e8da; }
+.portal-agent .home-link { color:#5b5f5d; }
+.portal-agent .footer { background:#fdfbf7; color:#70695f; padding:18px clamp(24px,4vw,64px); border-color:var(--line); }
+.portal-agent .agent-workspace { width:100%; max-width:none; grid-template-columns:248px minmax(0,1fr); margin:0 auto; min-height:calc(100vh - 148px); }
+.portal-agent .agent-sidebar {
+  padding:28px 17px 23px; background:#fbf9f4; border-color:#ded7ca;
+  box-shadow:none; min-height:100%; gap:28px;
+}
+.portal-agent .agent-sidebar-top { min-width:0; }
+.portal-agent .sidebar-label { color:var(--agent-walnut); font-size:10px; letter-spacing:1.45px; padding:0 10px 12px; }
+.portal-agent .service-label {
+  margin:0 0 25px; padding:15px 10px; border-block:1px solid #e6dfd2; gap:10px;
+}
+.portal-agent .service-label .icon-box { flex:none; width:39px; height:39px; border-radius:9px; background:#eae2d4; color:var(--agent-walnut); }
+.portal-agent .service-label .icon-box svg { width:19px; height:19px; }
+.portal-agent .service-label small { font-size:11px; color:#777064; }
+.portal-agent .agent-sidebar nav { gap:5px; }
+.portal-agent .side-link {
+  padding:12px 12px; border-radius:8px; border:1px solid transparent; color:#5e625f;
+  font-size:13px; gap:11px; transition:background .16s,color .16s,border-color .16s;
+}
+.portal-agent .side-link:hover { background:#f0ebe1; color:var(--ink); }
+.portal-agent .side-link.active { background:#eee6d8; border-color:#e1d5c4; box-shadow:inset 3px 0 0 #966c43; color:#26384a; font-weight:750; }
+.portal-agent .side-link.active svg { color:#805735; }
+.portal-agent .sidebar-end { padding-top:19px; border-top:1px solid #e3dbcf; }
+.portal-agent .profile { gap:10px; margin-bottom:15px; }
+.portal-agent .avatar { background:var(--navy); color:#fff; flex:none; width:40px; height:40px; border-radius:9px; }
+.portal-agent .profile small { color:#777064; }
+.portal-agent .sidebar-end .btn { gap:7px; }
+.portal-agent .sidebar-end .btn svg { width:15px; height:15px; }
+
+.portal-agent .workspace-main { padding:32px clamp(22px,3.15vw,48px) 40px; min-width:0; }
+.portal-agent .workspace-heading { margin-bottom:24px; }
+.portal-agent .agent-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:11px; font-weight:650; color:#786b59; margin:0 0 10px; }
+.portal-agent .agent-breadcrumb span:last-child { color:var(--ink); }
+.portal-agent .workspace-heading h1 {
+  font-family:Georgia,"Times New Roman",serif; font-size:clamp(33px,3.5vw,48px);
+  font-weight:400; line-height:1.12; letter-spacing:-1.1px; margin:4px 0 6px;
+}
+.portal-agent .workspace-heading .agent-service-caption { margin:0; font-size:13px; color:#756f65; }
+.portal-agent .agent-welcome {
+  margin:0 0 24px; min-height:190px; padding:29px 32px; border-radius:13px;
+  align-items:center; box-shadow:none;
+  background-color:#233447;
+  background-image:linear-gradient(90deg,#203247 0%,#203247 33%,rgba(32,50,71,.94) 45%,rgba(32,50,71,.58) 68%,rgba(32,50,71,.08) 100%),url('/assets/ensa-campus.jpg');
+  background-size:cover,cover; background-position:center,center 49%;
+  border:1px solid #233447;
+}
+.portal-agent .agent-welcome-copy { position:relative; max-width:620px; }
+.portal-agent .agent-welcome h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(29px,3vw,42px); line-height:1.13; letter-spacing:-.65px; margin:0 0 19px; color:#fffdf7; }
+.portal-agent .agent-welcome h2 em { color:#e6bc8b; font-weight:400; }
+.portal-agent .agent-welcome p { margin:0; color:#f1e8d9; }
+.portal-agent .agent-banner-link { display:inline-flex; align-items:center; gap:10px; background:#f6f1e6; color:#233447; border-radius:7px; padding:10px 14px; font-size:12px; font-weight:700; }
+.portal-agent .agent-banner-link svg { width:15px; height:15px; }
+.portal-agent .agent-banner-link:hover { background:#e9d8bd; }
+.portal-agent .agent-stats { grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:0 0 24px; }
+.portal-agent .stat { background:var(--agent-surface); border:1px solid #e0d9cb; border-radius:11px; padding:17px 15px 14px; box-shadow:0 2px 5px #59452f06; }
+.portal-agent .stat .stat-label { display:flex; gap:8px; align-items:center; color:#615d56; font-size:12px; line-height:1.35; min-height:34px; font-weight:600; }
+.portal-agent .stat-icon { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:8px; background:#e9e8e3; color:var(--navy); }
+.portal-agent .stat-icon svg { width:16px; height:16px; color:currentColor; }
+.portal-agent .agent-stat-pending .stat-icon { background:#f6ead2; color:#8a5c25; }
+.portal-agent .agent-stat-accepted .stat-icon { background:#e3eee4; color:#426748; }
+.portal-agent .agent-stat-refused .stat-icon { background:#f4e1dc; color:#90493d; }
+.portal-agent .agent-stat-treated .stat-icon { background:#e0e8ed; color:#365775; }
+.portal-agent .stat strong { font-family:Georgia,"Times New Roman",serif; font-size:37px; line-height:1; font-weight:400; color:#243649; margin:16px 0 13px; letter-spacing:-.7px; }
+.portal-agent .stat small { color:#715234; font-size:11px; padding-top:10px; border-top:1px solid #ece6d9; }
+.portal-agent .stat small svg { color:currentColor; }
+.portal-agent .stat-link:hover { background:#fffdf9; border-color:#b79a73; transform:translateY(-3px); box-shadow:0 8px 20px #59452f0c; }
+
+.portal-agent .table-card { background:var(--agent-surface); border-color:#dfd7c8; border-radius:11px; box-shadow:0 2px 8px #59452f07; margin-top:20px; }
+.portal-agent .table-heading { min-height:64px; padding:17px 20px; gap:12px; }
+.portal-agent .table-heading h2,.portal-agent .agent-complaints-heading h2,.portal-agent .agent-filter-heading h2 { color:var(--ink); font-family:Georgia,"Times New Roman",serif; font-size:22px; font-weight:400; letter-spacing:-.3px; line-height:1.3; margin:0; }
+.portal-agent .table-scroll { max-width:100%; overflow-x:auto; scrollbar-color:#c8bcaa transparent; }
+.portal-agent table { color:#34414b; font-size:13px; }
+.portal-agent table thead { background:#f1ede4; }
+.portal-agent th { color:#6c6153; font-weight:700; font-size:11px; }
+.portal-agent td,.portal-agent th { padding:15px 16px; border-color:#e7e0d4; }
+.portal-agent td a { color:#283d52; }
+.portal-agent td a:hover { color:#805735; }
+.portal-agent .table-scroll tbody tr:hover { background:#f5f0e6; }
+.portal-agent td b { font-weight:650; }
+.portal-agent td .mini-btn { color:var(--ink); }
+.portal-agent .agent-share { display:flex; align-items:center; gap:9px; min-width:130px; font-size:11px; font-variant-numeric:tabular-nums; color:#71675b; }
+.portal-agent .agent-share progress { width:95px; background:#e5dfd2; height:7px; }
+.portal-agent .agent-share progress::-webkit-progress-bar { background:#e5dfd2; }
+.portal-agent .agent-share progress::-webkit-progress-value { background:#30475c; border-radius:10px; }
+.portal-agent .agent-share progress::-moz-progress-bar { background:#30475c; border-radius:10px; }
+.portal-agent .pill { font-size:12px; padding:5px 10px; border-radius:6px; line-height:1.35; }
+.portal-agent .pill.neutral { background:#eee9df; color:#746755; }
+.portal-agent .status-en_attente,.portal-agent .status-en_cours,.portal-agent .mail-en_attente { background:#f7ecd3; color:#80551b; }
+.portal-agent .status-acceptee,.portal-agent .mail-envoyee { background:#e4eee2; color:#365c3d; }
+.portal-agent .status-traitee { background:#e6edf2; color:#32516b; }
+.portal-agent .status-refusee { background:#f4e1dc; color:#914336; }
+.portal-agent .mail-echec { background:#f4e1dc; color:#914336; }
+.portal-agent .empty { color:#746c60; }
+.portal-agent .empty svg { color:var(--agent-walnut); }
+.portal-agent .empty h3 { color:var(--ink); }
+.portal-agent .mini-btn { color:var(--navy); background:#fdfbf7; border-color:#dcd2c1; border-radius:7px; font-size:12px; padding:8px 12px; }
+.portal-agent .mini-btn:hover { background:#eee5d6; color:#5e442e; }
+.portal-agent .btn.primary { background:var(--navy); color:#fff; border:1px solid var(--navy); border-radius:8px; box-shadow:0 3px 8px #20324718; }
+.portal-agent .btn.primary:hover { background:#30495e; border-color:#30495e; }
+.portal-agent .btn.secondary { background:transparent; color:#26384a; border:1px solid #d6cbbb; border-radius:8px; }
+.portal-agent .btn.secondary:hover { background:#f0e8da; }
+.portal-agent .btn.danger { border-radius:8px; background:#9a3e35; color:white; }
+.portal-agent .btn.danger:hover { background:#7f3028; }
+.portal-agent :is(a,button,input,select,textarea):focus-visible { outline:2px solid #956c44; outline-offset:3px; }
+
+.portal-agent .agent-filters { padding:17px 20px 20px; margin-top:0; }
+.portal-agent .agent-filter-heading { padding:0 0 13px; border-bottom:1px solid #e8e0d4; margin-bottom:8px; }
+.portal-agent .agent-filters .filter-grid { grid-template-columns:minmax(200px,1.25fr) minmax(140px,1fr) minmax(170px,1fr) minmax(125px,.85fr) minmax(125px,.85fr); gap:0 14px; }
+.portal-agent .agent-filters .wide { grid-column:auto; }
+.portal-agent .agent-filters label,.portal-agent .agent-reply-form label,.portal-agent .decision-forms label { font-size:12px; font-weight:700; color:#514c43; margin-bottom:6px; }
+.portal-agent input:not([type=hidden]),.portal-agent select,.portal-agent textarea {
+  color:#253749; border:1px solid #d7cfc0; background:#fffefa; border-radius:7px; font:inherit; font-size:14px; padding:11px 12px; width:100%; min-width:0;
+}
+.portal-agent input::placeholder,.portal-agent textarea::placeholder { color:#8a8174; }
+.portal-agent .filter-actions { justify-content:flex-end; margin-top:16px; }
+.portal-agent .filter-actions .btn { min-height:42px; }
+.portal-agent .pager-current { background:var(--navy); border-radius:7px; }
+.portal-agent .detail-head h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:29px; letter-spacing:-.35px; }
+.portal-agent .detail-grid { gap:16px 23px; padding:0 20px 22px; }
+.portal-agent .detail-grid dt { color:#776c5d; font-size:11px; font-weight:650; letter-spacing:.2px; }
+.portal-agent .detail-grid dd { color:#293b4b; line-height:1.5; }
+.portal-agent .card-note { padding:0 20px 20px; color:#766d61; }
+.portal-agent .decision-box.is-accepted { border-color:#cbdcce; }
+.portal-agent .decision-box.is-refused { border-color:#e4c1b8; }
+.portal-agent .decision-forms { padding:0 20px 22px; }
+.portal-agent .agent-modal { background:#fdfbf7; border:1px solid #ded5c4; border-radius:12px; }
+.portal-agent .agent-modal h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:25px; }
+.portal-agent .agent-modal::backdrop { background:#14293e99; }
+
+.portal-agent .agent-complaints-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 16px; }
+.portal-agent .agent-complaint-card { padding:21px 24px; margin:0 0 17px; }
+.portal-agent .agent-complaint-top { display:flex; justify-content:space-between; align-items:start; gap:18px; }
+.portal-agent .agent-reference { color:#805735; font-size:11px; font-weight:750; letter-spacing:.6px; }
+.portal-agent .agent-complaint-top h3 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:24px; margin:6px 0 0; overflow-wrap:anywhere; }
+.portal-agent .agent-complaint-meta { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; border-block:1px solid #e7e0d3; margin:17px 0; padding:13px 0; }
+.portal-agent .agent-complaint-meta dt { color:#756a5b; font-size:11px; font-weight:650; margin-bottom:5px; }
+.portal-agent .agent-complaint-meta dd { color:#293a4a; font-size:13px; font-weight:650; margin:0; overflow-wrap:anywhere; }
+.portal-agent .agent-text-link { display:inline-flex; align-items:center; gap:5px; color:var(--navy); }
+.portal-agent .agent-text-link svg { width:13px; height:13px; }
+.portal-agent .agent-complaint-message h4,.portal-agent .agent-complaint-reply h4 { font-size:12px; margin:0 0 8px; color:#675a49; font-weight:750; }
+.portal-agent .agent-complaint-message p,.portal-agent .agent-complaint-reply p { margin:0; color:#374452; font-size:14px; line-height:1.65; overflow-wrap:anywhere; }
+.portal-agent .agent-complaint-reply { background:#edf1e9; border:1px solid #d7e1d3; border-radius:8px; padding:14px 16px; margin:18px 0 0; }
+.portal-agent .agent-complaint-reply h4 { color:#46674b; display:flex; gap:6px; align-items:center; }
+.portal-agent .agent-complaint-reply h4 svg { width:15px; height:15px; }
+.portal-agent .agent-reply-form { margin-top:20px; }
+.portal-agent .agent-reply-form textarea { min-height:105px; resize:vertical; }
+.portal-agent .agent-reply-form button { margin-top:12px; }
+.portal-agent .agent-notifications { margin-top:28px; }
+
+@media(max-width:1320px){
+  .portal-agent .agent-workspace { grid-template-columns:222px minmax(0,1fr); }
+  .portal-agent .agent-filters .filter-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .portal-agent .agent-filters .wide { grid-column:span 1; }
+}
+@media(max-width:1140px){
+  .portal-agent .agent-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:850px){
+  .portal-agent .agent-workspace { display:block; }
+  .portal-agent .agent-sidebar { padding:15px 18px; border-right:0; border-bottom:1px solid var(--line); min-height:auto; gap:14px; }
+  .portal-agent .sidebar-label { display:none; }
+  .portal-agent .service-label { padding:0 0 11px; border-top:0; margin:0 0 10px; }
+  .portal-agent .agent-sidebar nav { display:flex; overflow-x:auto; padding-bottom:3px; }
+  .portal-agent .sidebar-end { padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .portal-agent .sidebar-end .profile { margin:0; }
+  .portal-agent .workspace-main { padding:25px 20px 35px; }
+  .portal-agent .agent-complaint-meta { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:540px){
+  .portal-agent .topbar { padding:10px 16px; gap:9px; }
+  .portal-agent .topbar .brandmark { width:46px;height:46px; }
+  .portal-agent .topbar nav { justify-content:space-between; }
+  .portal-agent .agent-stats { grid-template-columns:repeat(2,minmax(0,1fr));gap:9px; }
+  .portal-agent .stat { padding:12px 10px; }
+  .portal-agent .stat .stat-label { gap:5px;font-size:11px; }
+  .portal-agent .stat-icon { width:27px;height:27px; }
+  .portal-agent .stat strong { font-size:32px; }
+  .portal-agent .workspace-main { padding:22px 14px 30px; }
+  .portal-agent .agent-welcome { padding:23px 19px; min-height:180px; background-image:linear-gradient(90deg,rgba(32,50,71,.97),rgba(32,50,71,.78)),url('/assets/ensa-campus.jpg'); }
+  .portal-agent .agent-welcome h2 { font-size:29px; }
+  .portal-agent .agent-filter-heading h2,.portal-agent .table-heading h2 { font-size:20px; }
+  .portal-agent .agent-filters { padding:14px; }
+  .portal-agent .agent-filters .filter-grid { grid-template-columns:1fr 1fr; gap:0 9px; }
+  .portal-agent .agent-filters .wide { grid-column:1/-1; }
+  .portal-agent .filter-actions { justify-content:stretch; }
+  .portal-agent .filter-actions .btn { flex:1; }
+  .portal-agent .agent-complaint-card { padding:17px 15px; }
+  .portal-agent .agent-complaint-top { gap:8px; }
+  .portal-agent .agent-complaint-top h3 { font-size:21px; }
+  .portal-agent .agent-reply-form button { width:100%; }
+  .portal-agent .detail-cards,.portal-agent .decision-forms { grid-template-columns:1fr; }
+  .portal-agent .detail-grid { grid-template-columns:1fr; }
+}
+@media(prefers-reduced-motion:reduce){
+  .portal-agent .stat-link,.portal-agent .side-link { transition:none; }
+  .portal-agent .stat-link:hover { transform:none; }
+}
