@@ -18,6 +18,91 @@
     </a>
 <?php endforeach;?>
 </div>
+<?php
+$statusChart=[
+    'EN_ATTENTE'=>['label'=>'En attente','value'=>(int)$totals['en_attente'],'color'=>'#2f7e9b'],
+    'ACCEPTEE'=>['label'=>'Acceptée','value'=>(int)$totals['acceptees'],'color'=>'#e89b67'],
+    'REFUSEE'=>['label'=>'Refusée','value'=>(int)$totals['refusees'],'color'=>'#171a2b'],
+    'TRAITEE'=>['label'=>'Traitée','value'=>(int)$totals['traitees'],'color'=>'#65aeb4'],
+];
+$statusTotal=array_sum(array_column($statusChart,'value'));
+$typesMax=max(1,...array_map(fn($r)=>(int)$r['total'],$byType));
+$wrapChartLabel=function(string $text,int $max=19):array {
+    $words=preg_split('/\s+/u',trim($text)) ?: [];
+    $lines=[];$line='';
+    foreach($words as $word){
+        preg_match_all('/./su',$word,$wordChars);
+        preg_match_all('/./su',($line=== ''?$word:$line.' '.$word),$candidateChars);
+        if($line!=='' && count($candidateChars[0])>$max){
+            $lines[]=$line;$line=$word;
+        } else {
+            $line=$line=== ''?$word:$line.' '.$word;
+        }
+    }
+    if($line!== '') $lines[]=$line;
+    $out=[];
+    foreach($lines as $line){
+        preg_match_all('/./su',$line,$chars);
+        if(count($chars[0])>$max){
+            $out[]=implode('',array_slice($chars[0],0,$max));
+            $remaining=implode('',array_slice($chars[0],$max));
+            if($remaining!== '') $out[]=$remaining;
+        } else {$out[]=$line;}
+    }
+    return array_slice($out,0,3);
+};
+?>
+<div class="agent-dashboard-charts">
+    <section class="agent-chart-card">
+        <h2>Demandes par statut</h2>
+        <div class="agent-status-chart">
+            <svg class="agent-donut" viewBox="0 0 220 220" role="img" aria-label="Répartition des demandes par statut">
+                <circle cx="110" cy="110" r="70" fill="none" stroke="#edf1f2" stroke-width="34"/>
+                <?php $offset=0; foreach($statusChart as $key=>$item):
+                    $percent=$statusTotal>0?$item['value']/$statusTotal*100:0;
+                    $gap=max(0,100-$percent);
+                ?>
+                    <?php if($item['value']>0):?><circle cx="110" cy="110" r="70" fill="none" stroke="<?=e($item['color'])?>" stroke-width="34" pathLength="100" stroke-dasharray="<?=e(number_format($percent,4,'.','').' '.$gap)?>" stroke-dashoffset="<?=e((string)(-$offset))?>" transform="rotate(-90 110 110)"/><?php endif;?>
+                <?php $offset+=$percent; endforeach;?>
+                <text x="110" y="104" text-anchor="middle" class="agent-donut-total"><?=e($statusTotal)?></text>
+                <text x="110" y="127" text-anchor="middle" class="agent-donut-caption">Demandes</text>
+            </svg>
+            <div class="agent-chart-legend">
+                <?php foreach($statusChart as $key=>$item):?><div><span class="agent-dot agent-dot-<?=e(strtolower($key))?>"></span><small><?=e($item['label'])?></small><strong><?=e($item['value'])?></strong></div><?php endforeach;?>
+            </div>
+        </div>
+    </section>
+    <section class="agent-chart-card">
+        <h2>Demandes par type</h2>
+        <?php if(!$byType):?>
+            <div class="agent-chart-empty">Aucune demande à afficher.</div>
+        <?php else:
+            $count=count($byType);
+            $chartWidth=max(720,$count*145);
+            $slot=$chartWidth/$count;
+        ?>
+        <div class="agent-bar-scroll">
+            <svg class="agent-bar-chart" viewBox="0 0 <?=e($chartWidth)?> 280" width="<?=e($chartWidth)?>" height="280" role="img" aria-label="Nombre de demandes par type">
+                <line x1="48" y1="230" x2="<?=e($chartWidth-20)?>" y2="230" stroke="#d9e1e3"/>
+                <?php for($i=0;$i<5;$i++): $y=230-$i*50; if($i>0):?><line x1="48" y1="<?=e($y)?>" x2="<?=e($chartWidth-20)?>" y2="<?=e($y)?>" stroke="#edf1f2"/><?php endif; endfor;?>
+                <?php foreach($byType as $i=>$r):
+                    $height=(int)round((int)$r['total']/$typesMax*200);
+                    $barWidth=54;
+                    $x=48+$i*$slot+($slot-$barWidth)/2;
+                    $y=230-$height;
+                    $labelLines=$wrapChartLabel((string)$r['libelle']);
+                ?>
+                    <rect x="<?=e($x)?>" y="<?=e($y)?>" width="<?=e($barWidth)?>" height="<?=e($height)?>" rx="5" fill="#4c91a9"/>
+                    <text x="<?=e($x+$barWidth/2)?>" y="<?=e($y-8)?>" text-anchor="middle" class="agent-bar-value"><?=e($r['total'])?></text>
+                    <text x="<?=e($x+$barWidth/2)?>" y="246" text-anchor="middle" class="agent-bar-label">
+                        <?php foreach($labelLines as $lineIndex=>$line):?><tspan x="<?=e($x+$barWidth/2)?>" dy="<?=e($lineIndex===0?'0':'13')?>"><?=e($line)?></tspan><?php endforeach;?>
+                    </text>
+                <?php endforeach;?>
+            </svg>
+        </div>
+        <?php endif;?>
+    </section>
+</div>
 <div class="table-card">
     <div class="table-heading"><h2>Répartition par type de document</h2><span class="pill neutral"><?=count($byType)?> type(s)</span></div>
     <?php if(!$byType):?>
