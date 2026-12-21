@@ -8,8 +8,8 @@ use App\Core\Database;
  * fourni par le compte authentifié, jamais par le navigateur. Aucune écriture dans ce modèle.
  */
 final class AgentDemande {
-    public const STATUTS = ['EN_ATTENTE','ACCEPTEE','REFUSEE','TRAITEE'];
-    public const STATUTS_DECIDES = ['ACCEPTEE','REFUSEE','TRAITEE'];
+    public const STATUTS = ['EN_ATTENTE','ACCEPTEE','REFUSEE'];
+    public const STATUTS_DECIDES = ['ACCEPTEE','REFUSEE'];
     public const PER_PAGE = 10;
 
     private const SELECT = 'SELECT d.id_demande,d.statut,d.date_depot,t.id_type_document,t.libelle AS document,s.nom AS service,e.nom,e.prenom,e.email,e.numero_apogee,e.cin,x.decision,x.motif_refus,x.date_decision,c.prenom AS agent_prenom,c.nom AS agent_nom';
@@ -24,16 +24,16 @@ final class AgentDemande {
 
     /** Totaux du service (vue v_statistiques_services, filtrée sur le service). */
     public function totals(int $service): array {
-        $row = $this->db->all('SELECT total,en_attente,acceptees,refusees,traitees FROM v_statistiques_services WHERE id_service=?', [$service])[0] ?? [];
+        $row = $this->db->all('SELECT total,en_attente,acceptees,refusees FROM v_statistiques_services WHERE id_service=?', [$service])[0] ?? [];
         $out = [];
-        foreach (['total','en_attente','acceptees','refusees','traitees'] as $k) $out[$k] = (int)($row[$k] ?? 0);
+        foreach (['total','en_attente','acceptees','refusees'] as $k) $out[$k] = (int)($row[$k] ?? 0);
         return $out;
     }
 
     /** Répartition par type de document (les types sans demande apparaissent avec 0). */
     public function byType(int $service): array {
-        $rows = $this->db->all("SELECT t.id_type_document,t.libelle,COUNT(d.id_demande) AS total,SUM(CASE WHEN d.statut='EN_ATTENTE' THEN 1 ELSE 0 END) AS en_attente,SUM(CASE WHEN d.statut='ACCEPTEE' THEN 1 ELSE 0 END) AS acceptees,SUM(CASE WHEN d.statut='REFUSEE' THEN 1 ELSE 0 END) AS refusees,SUM(CASE WHEN d.statut='TRAITEE' THEN 1 ELSE 0 END) AS traitees FROM types_documents t LEFT JOIN demandes d ON d.id_type_document=t.id_type_document AND d.id_service=t.id_service WHERE t.id_service=? GROUP BY t.id_type_document,t.libelle ORDER BY t.id_type_document", [$service]);
-        foreach ($rows as &$r) foreach (['total','en_attente','acceptees','refusees','traitees'] as $k) $r[$k] = (int)$r[$k];
+        $rows = $this->db->all("SELECT t.id_type_document,t.libelle,COUNT(d.id_demande) AS total,SUM(CASE WHEN d.statut='EN_ATTENTE' THEN 1 ELSE 0 END) AS en_attente,SUM(CASE WHEN d.statut='ACCEPTEE' THEN 1 ELSE 0 END) AS acceptees,SUM(CASE WHEN d.statut='REFUSEE' THEN 1 ELSE 0 END) AS refusees FROM types_documents t LEFT JOIN demandes d ON d.id_type_document=t.id_type_document AND d.id_service=t.id_service WHERE t.id_service=? GROUP BY t.id_type_document,t.libelle ORDER BY t.id_type_document", [$service]);
+        foreach ($rows as &$r) foreach (['total','en_attente','acceptees','refusees'] as $k) $r[$k] = (int)$r[$k];
         return $rows;
     }
 
@@ -71,7 +71,7 @@ final class AgentDemande {
     /** Construit la clause WHERE (toujours limitée au service) et ses paramètres. */
     private function where(int $service, array $f, bool $history): array {
         $w = ['d.id_service=?']; $p = [$service];
-        if ($history) $w[] = "d.statut IN ('ACCEPTEE','REFUSEE','TRAITEE')";
+        if ($history) $w[] = "d.statut IN ('ACCEPTEE','REFUSEE')";
         if ($f['statut'] !== '') { $w[] = 'd.statut=?'; $p[] = $f['statut']; }
         if ($f['type'] > 0) { $w[] = 'd.id_type_document=?'; $p[] = $f['type']; }
         if ($f['du'] !== '') { $w[] = 'd.date_depot>=?'; $p[] = $f['du'].' 00:00:00'; }

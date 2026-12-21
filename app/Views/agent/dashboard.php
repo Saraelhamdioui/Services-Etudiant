@@ -10,7 +10,7 @@
     </div>
 </div>
 <div class="stats-grid agent-stats" aria-label="Indicateurs du service">
-<?php foreach([['total','Total demandes','file','','all'],['en_attente','En attente','clock','EN_ATTENTE','pending'],['acceptees','Acceptées','check','ACCEPTEE','accepted'],['refusees','Refusées','shield','REFUSEE','refused'],['traitees','Traitées','file','TRAITEE','treated']] as $s):?>
+<?php foreach([['total','Total demandes','file','','all'],['en_attente','En attente','clock','EN_ATTENTE','pending'],['acceptees','Acceptées','check','ACCEPTEE','accepted'],['refusees','Refusées','shield','REFUSEE','refused']] as $s):?>
     <a class="stat stat-link agent-stat-<?=e($s[4])?>" href="<?=url('agent-demandes')?><?=$s[3]?'&amp;statut='.e($s[3]):''?>">
         <span class="stat-label"><span class="stat-icon"><?=icon($s[2])?></span><span><?=e($s[1])?></span></span>
         <strong><?=e($totals[$s[0]])?></strong>
@@ -23,7 +23,6 @@ $statusChart=[
     'EN_ATTENTE'=>['label'=>'En attente','value'=>(int)$totals['en_attente'],'color'=>'#2f7e9b'],
     'ACCEPTEE'=>['label'=>'Acceptée','value'=>(int)$totals['acceptees'],'color'=>'#e89b67'],
     'REFUSEE'=>['label'=>'Refusée','value'=>(int)$totals['refusees'],'color'=>'#171a2b'],
-    'TRAITEE'=>['label'=>'Traitée','value'=>(int)$totals['traitees'],'color'=>'#65aeb4'],
 ];
 $statusTotal=array_sum(array_column($statusChart,'value'));
 $typesMax=max(1,...array_map(fn($r)=>(int)$r['total'],$byType));
@@ -109,12 +108,12 @@ $wrapChartLabel=function(string $text,int $max=19):array {
         <div class="empty"><?=icon('file')?><h3>Aucun type de document</h3><p>Aucun type n’est rattaché à votre service.</p></div>
     <?php else:?>
         <div class="table-scroll"><table>
-            <thead><tr><th>Type de document</th><th>Part du service</th><th>Total</th><th>En attente</th><th>Acceptées</th><th>Refusées</th><th>Traitées</th></tr></thead>
+            <thead><tr><th>Type de document</th><th>Part du service</th><th>Total</th><th>En attente</th><th>Acceptées</th><th>Refusées</th></tr></thead>
             <tbody><?php foreach($byType as $r):$percentage=(int)$totals['total']>0?round(100*(int)$r['total']/(int)$totals['total']):0;?>
                 <tr>
                     <td><a href="<?=url('agent-demandes')?>&amp;type=<?=e($r['id_type_document'])?>"><b><?=e($r['libelle'])?></b></a></td>
                     <td><div class="agent-share"><progress max="<?=e(max(1,$totals['total']))?>" value="<?=e($r['total'])?>" aria-label="Part de <?=e($r['libelle'])?>"></progress><span><?=e($percentage)?> %</span></div></td>
-                    <td><?=e($r['total'])?></td><td><?=e($r['en_attente'])?></td><td><?=e($r['acceptees'])?></td><td><?=e($r['refusees'])?></td><td><?=e($r['traitees'])?></td>
+                    <td><?=e($r['total'])?></td><td><?=e($r['en_attente'])?></td><td><?=e($r['acceptees'])?></td><td><?=e($r['refusees'])?></td>
                 </tr>
             <?php endforeach;?></tbody>
         </table></div>

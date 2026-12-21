@@ -14,7 +14,6 @@
 .portal-agent .agent-chart-legend .agent-dot-en_attente{background:#2f7e9b}
 .portal-agent .agent-chart-legend .agent-dot-acceptee{background:#e89b67}
 .portal-agent .agent-chart-legend .agent-dot-refusee{background:#171a2b}
-.portal-agent .agent-chart-legend .agent-dot-traitee{background:#65aeb4}
 .portal-agent .agent-chart-legend strong{color:#182e3d}
 .portal-agent .agent-bar-scroll{overflow-x:auto}
 .portal-agent .agent-bar-chart{display:block;min-width:720px}
@@ -150,7 +149,7 @@ progress::-moz-progress-bar{background:var(--teal)}
 .portal-agent .agent-banner-link { display:inline-flex; align-items:center; gap:10px; background:#f6f1e6; color:#233447; border-radius:7px; padding:10px 14px; font-size:12px; font-weight:700; }
 .portal-agent .agent-banner-link svg { width:15px; height:15px; }
 .portal-agent .agent-banner-link:hover { background:#e9d8bd; }
-.portal-agent .agent-stats { grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:0 0 24px; }
+.portal-agent .agent-stats { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 24px; }
 .portal-agent .stat { background:var(--agent-surface); border:1px solid #e0d9cb; border-radius:11px; padding:17px 15px 14px; box-shadow:0 2px 5px #59452f06; }
 .portal-agent .stat .stat-label { display:flex; gap:8px; align-items:center; color:#615d56; font-size:12px; line-height:1.35; min-height:34px; font-weight:600; }
 .portal-agent .stat-icon { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:8px; background:#e9e8e3; color:var(--navy); }
@@ -252,10 +251,11 @@ progress::-moz-progress-bar{background:var(--teal)}
   .portal-agent .agent-filters .wide { grid-column:span 1; }
 }
 @media(max-width:1140px){
-  .portal-agent .agent-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .portal-agent .agent-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 @media(max-width:850px){
   .portal-agent .agent-workspace { display:block; }
+  .portal-agent .agent-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
   .portal-agent .agent-sidebar { padding:15px 18px; border-right:0; border-bottom:1px solid var(--line); min-height:auto; gap:14px; }
   .portal-agent .sidebar-label { display:none; }
   .portal-agent .service-label { padding:0 0 11px; border-top:0; margin:0 0 10px; }

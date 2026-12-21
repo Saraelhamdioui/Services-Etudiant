@@ -10,7 +10,7 @@ use App\Services\AgentDecisionService;
  * n'est jamais acceptée depuis le navigateur.
  */
 final class AgentController {
-    private const LABELS = ['EN_ATTENTE'=>'En attente','ACCEPTEE'=>'Acceptée','REFUSEE'=>'Refusée','TRAITEE'=>'Traitée'];
+    private const LABELS = ['EN_ATTENTE'=>'En attente','ACCEPTEE'=>'Acceptée','REFUSEE'=>'Refusée'];
     private AgentDemande $model;
     private int $sid = 0;
     private array $typeIds = [];
