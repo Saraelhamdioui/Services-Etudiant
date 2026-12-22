@@ -3,9 +3,9 @@
     <div class="verify-card">
         <span class="icon-box"><?=icon($page==='verify'?'shield':'file')?></span>
         <span class="eyebrow"><?=$page==='verify'?'IDENTIFICATION':'ESPACE ÉTUDIANT'?></span>
-        <h1><?=e($page==='verify'?'Identifiez-vous':$title)?>.</h1>
+        <h1><?=e($page==='verify'?'Saisis tes informations personnelles':$title)?>.</h1>
         <?php if($page==='verify'):?>
-            <p>Saisissez vos informations universitaires pour commencer.</p>
+            
             <div data-identity-feedback aria-live="polite"><?php if($error):?><div class="alert error" role="alert" data-identity-error><?=e($error)?></div><?php endif;?></div>
             <form method="post" action="<?=url('verify')?>" data-identity-form autocomplete="off" novalidate><?=csrf_field()?>
                 <label for="email">Adresse e-mail universitaire</label>
@@ -14,7 +14,7 @@
                     <div><label for="apogee">Numéro Apogée</label><input id="apogee" name="apogee" placeholder="Ex. 26000000" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="<?=e($student['numero_apogee']??'')?>" required></div>
                     <div><label for="cin">CIN</label><input id="cin" name="cin" placeholder="Votre numéro de CIN" pattern="[A-Za-z0-9]{2,20}" maxlength="20" value="<?=e($student['cin']??'')?>" required></div>
                 </div>
-                <p class="identity-status" data-identity-status role="status"><?=$student?'Identité vérifiée. Choisissez une démarche ci-dessous.':'Les démarches se déverrouillent automatiquement.'?></p>
+                <p class="identity-status" data-identity-status role="status"><?=$student?'Identité vérifiée. Choisissez une démarche ci-dessous.':''?></p>
             </form>
         <?php else:?>
             <div class="student-results">

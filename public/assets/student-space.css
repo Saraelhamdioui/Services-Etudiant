@@ -443,3 +443,42 @@
 .portal-public .submission-receipt h2 { font-size: 18px; line-height: 1.3; margin: 0 0 8px; }
 .portal-public .submission-receipt p { margin: 4px 0; font-size: 14px; }
 .portal-public .submission-reference { font-size: 16px; overflow-wrap: anywhere; }
+
+/* Demarches visibles avant verification */
+
+.academic-portal[data-identified="1"] .locked-actions {
+    display: none;
+}
+
+.academic-portal .locked-actions {
+    margin-top: 22px;
+}
+
+.academic-portal .locked-actions .space-action {
+    opacity: .65;
+    cursor: not-allowed;
+    padding-block: 10px;
+}
+
+.academic-portal .locked-actions .space-action:hover {
+    background: transparent;
+}
+
+.academic-portal .locked-actions input:disabled {
+    cursor: not-allowed;
+}
+
+.academic-portal [data-identity-panel] h1 {
+    font-size: clamp(25px, 3vw, 32px);
+    margin-bottom: 20px;
+}
+
+.academic-portal .student-flow {
+    margin-bottom: 14px;
+}
+
+.portal-public .academic-portal {
+    padding-top: 30px;
+}
+
+.academic-portal .identity-status:empty { display: none; }

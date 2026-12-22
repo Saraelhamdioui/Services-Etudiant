@@ -32,7 +32,28 @@
                 <div data-identity-panel>
                     <?php $page='verify'; require __DIR__.'/verify.php'; ?>
                 </div>
-                <div data-student-results<?=$student?'':' hidden'?>>
+                                <section class="student-section locked-actions">
+                    <div class="section-heading student-section-heading">
+                        <h2>Choisissez votre démarche</h2>
+                    </div>
+                    <div class="space-action-grid portal-action-list">
+                        <?php foreach ([
+                            ['file','Demande','Demander un document administratif.'],
+                            ['chat','Réclamation','Signaler un problème concernant une demande.'],
+                            ['clock','Suivi','Consulter l’état d’une demande ou d’une réclamation.']
+                        ] as $a): ?>
+                            <label class="feature feature-link space-action">
+                                <span class="icon-box"><?=icon($a[0])?></span>
+                                <span class="portal-action-text">
+                                    <strong><?=e($a[1])?></strong>
+                                    <small><?=e($a[2])?></small>
+                                </span>
+                                <input class="portal-choice-input" type="radio" disabled>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+<div data-student-results<?=$student?'':' hidden'?>>
                     <?php if ($student): ?>
                         <header class="student-welcome">
                             <div>

@@ -107,7 +107,7 @@
     document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(objectUrl),30000);
   };
   // ---- Identification automatique : plus de bouton, les 3 démarches apparaissent sous le formulaire ----
-  const IDLE_STATUS = 'Les démarches se déverrouillent automatiquement.';
+  const IDLE_STATUS = '';
   let idTimer, okKey = null, failedKey = null;
   const idForm = () => shell().querySelector('[data-identity-form]');
   const keyOf = f => [f.elements.email.value.trim().toLowerCase(), f.elements.apogee.value.trim(), f.elements.cin.value.trim().toUpperCase()].join('|');
