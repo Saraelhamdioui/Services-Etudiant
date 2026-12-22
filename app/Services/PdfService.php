@@ -6,7 +6,7 @@ use App\Core\Database;
 /** Génération des quatre documents administratifs ENSA à partir des champs validés. */
 final class PdfService
 {
-    private const PDF_ENCODING_MARKER = "%ENSA-PDF-WINANSI-1";
+    private const PDF_ENCODING_MARKER = "%ENSA-PDF-WINANSI-2";
 
     public function __construct(private Database $db) {}
 
@@ -40,8 +40,8 @@ final class PdfService
         $data = $r + ['champs' => $values, 'reference' => $this->reference($requestId, $r['date_depot']), 'date_delivrance' => date('d/m/Y',$issuedAt===false ? time() : $issuedAt)];
         $pages = match ($r['code']) {
             'SCOLARITE' => [$this->schoolCertificate($data, $template)],
-            'REUSSITE' => [$this->successCertificate($data, $template)],
-            'NOTES' => [$this->transcript($data, $template)],
+            'REUSSITE' => [(new DocumentsAcademiques($this->db))->reussite($data)],
+            'NOTES' => (new DocumentsAcademiques($this->db))->releve($data),
             'CONVENTION' => $this->internshipAgreement($data, $template),
             default => throw new \RuntimeException('Type de document non configuré.')
         };
@@ -84,44 +84,13 @@ final class PdfService
             ['kind'=>'text','text'=>'Poursuit ses études à l’École Nationale des Sciences Appliquées – Tétouan','x'=>68,'y'=>438,'size'=>10],
             ['kind'=>'text','text'=>'pour l’année universitaire : '.$this->v($d,'annee_universitaire','2026/2027'),'x'=>68,'y'=>420,'size'=>10],
             ['kind'=>'text','text'=>'Diplôme : Cycle Ingénieur','x'=>82,'y'=>370,'underline'=>true],
-            ['kind'=>'text','text'=>'Filière : '.$d['filiere'],'x'=>82,'y'=>340,'underline'=>true],
-            ['kind'=>'text','text'=>'Année : '.$this->v($d,'annee_etude','—'),'x'=>82,'y'=>310,'underline'=>true],
+            ['kind'=>'text','text'=>'Filière : '.$this->v($d,'filiere',$d['filiere']),'x'=>82,'y'=>340,'underline'=>true],
             ['kind'=>'text','text'=>'Fait à Tétouan, le '.$d['date_delivrance'],'x'=>340,'y'=>245,'size'=>10],
             ['kind'=>'text','text'=>'Le Directeur','x'=>390,'y'=>205,'size'=>11,'bold'=>true],
             ['kind'=>'text','text'=>'Service des Affaires Estudiantines','x'=>365,'y'=>185,'size'=>9],
             ['kind'=>'text','text'=>'N° étudiant : '.$d['numero_apogee'],'x'=>390,'y'=>145,'size'=>10,'bold'=>true],
             ['kind'=>'footer']
         ];
-    }
-
-    private function successCertificate(array $d, array $t): array
-    {
-        return [ ['kind'=>'header'], ['kind'=>'title','text'=>'ATTESTATION DE RÉUSSITE','size'=>18,'bold'=>true,'align'=>'center','y'=>650],
-            ['kind'=>'text','text'=>'Le Directeur de l’École Nationale des Sciences Appliquées de Tétouan atteste que :','x'=>68,'y'=>590],
-            ['kind'=>'text','text'=>strtoupper($d['prenom'].' '.$d['nom']),'x'=>82,'y'=>548,'size'=>13,'bold'=>true],
-            ['kind'=>'text','text'=>'N° Apogée : '.$d['numero_apogee'].'     CIN : '.$d['cin'],'x'=>82,'y'=>510],
-            ['kind'=>'text','text'=>'Filière : '.$d['filiere'],'x'=>82,'y'=>478],
-            ['kind'=>'text','text'=>'a satisfait aux conditions de réussite correspondant à son cursus.','x'=>68,'y'=>420],
-            ['kind'=>'text','text'=>'Année universitaire : '.$this->v($d,'annee_universitaire','2026/2027'),'x'=>68,'y'=>390],
-            ['kind'=>'text','text'=>'Fait à Tétouan, le '.$d['date_delivrance'],'x'=>350,'y'=>245],
-            ['kind'=>'text','text'=>'Le Directeur','x'=>400,'y'=>205,'bold'=>true], ['kind'=>'footer'] ];
-    }
-
-    private function transcript(array $d, array $t): array
-    {
-        $type=$this->v($d,'type_releve','COMPLET');
-        $subtitle=match($type){'ANNEE'=>'Relevé annuel','SEMESTRE'=>'Relevé semestriel','MODULE'=>'Relevé de module',default=>'Relevé complet'};
-        return [ ['kind'=>'header'], ['kind'=>'title','text'=>'RELEVÉ DE NOTES','size'=>18,'bold'=>true,'align'=>'center','y'=>650],
-            ['kind'=>'text','text'=>$subtitle,'x'=>68,'y'=>615,'size'=>11,'bold'=>true],
-            ['kind'=>'text','text'=>'Étudiant : '.$d['prenom'].' '.$d['nom'],'x'=>68,'y'=>570],
-            ['kind'=>'text','text'=>'N° Apogée : '.$d['numero_apogee'].'     CIN : '.$d['cin'],'x'=>68,'y'=>542],
-            ['kind'=>'text','text'=>'Filière : '.$d['filiere'],'x'=>68,'y'=>514],
-            ['kind'=>'text','text'=>'Année universitaire : '.$this->v($d,'annee_universitaire','2026/2027'),'x'=>68,'y'=>486],
-            ['kind'=>'text','text'=>'Semestre : '.$this->v($d,'semestre','Tous'),'x'=>68,'y'=>458],
-            ['kind'=>'text','text'=>'Module : '.$this->v($d,'nom_module','Tous les modules'),'x'=>68,'y'=>430],
-            ['kind'=>'text','text'=>'Les résultats et les notes détaillées doivent être renseignés et validés','x'=>68,'y'=>360],
-            ['kind'=>'text','text'=>'par le service pédagogique compétent avant toute utilisation officielle.','x'=>68,'y'=>342],
-            ['kind'=>'text','text'=>'Fait à Tétouan, le '.$d['date_delivrance'],'x'=>350,'y'=>245], ['kind'=>'text','text'=>'Le Directeur','x'=>400,'y'=>205,'bold'=>true], ['kind'=>'footer'] ];
     }
 
     private function internshipAgreement(array $d, array $t): array
@@ -179,6 +148,7 @@ final class PdfService
             $s.="0.55 w 42 744 m 553 744 l S\nBT\n";
         }elseif($kind==='footer'){$s.="0.6 w 42 90 m 553 90 l S\n".$this->text('Adresse : M’Hannech II · B.P. 2222 · Tétouan · Maroc',42,72,8,false).$this->text('Tél. : 05 39 96 88 02 · Fax : 05 39 99 46 24',42,57,8,false).$this->text('Le présent document est délivré en un seul exemplaire.',105,28,8,true).$this->text('Toute copie doit être certifiée conforme.',155,15,8,false);
         }elseif($kind==='title'){$s.=$this->text($it['text'],($it['align']??'')==='center'?90:($it['x']??60),$it['y']??680,$it['size']??16,$it['bold']??true);}
+        elseif($kind==='rect'){$s.="ET\n0.5 w {$it['x']} {$it['y']} {$it['w']} {$it['h']} re S\nBT\n";}
         elseif($kind==='text'){$s.=$this->text($it['text'],$it['x']??60,$it['y']??700,$it['size']??10,$it['bold']??false);}
         elseif($kind==='article'){$s.=$this->text($it['title'],60,$it['y'],10,true);$wrapped=$this->wrap($it['text'],105);$yy=$it['y']-17;foreach($wrapped as $line){$s.=$this->text($line,60,$yy,8,false);$yy-=12;}}
         elseif($kind==='pageNumber'){$s.=$this->text($it['text'],500,12,7,false);}}
