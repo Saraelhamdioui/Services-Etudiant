@@ -33,7 +33,7 @@ final class StudentRequestController {
             $posted=is_array($_POST['champ']??null)&&is_array($_POST['champ'][$type['id_type_document']]??null)?$_POST['champ'][$type['id_type_document']]:[];
             $currentYear=$this->demandes->anneeCourante();
             if($type['code']==='CONVENTION' && $currentYear) $posted['annee_universitaire']=$currentYear['libelle'];
-            $options=['annee_universitaire'=>array_column($this->demandes->annees(),'libelle'),'encadrant_ensa'=>array_column($this->demandes->encadrants(),'nom'),'type_releve'=>['COMPLET','ANNEE','SEMESTRE','MODULE'],'semestre'=>['S1','S2']];
+            $options=['annee_universitaire'=>array_column($this->demandes->annees(),'libelle'),'encadrant_ensa'=>array_column($this->demandes->encadrants(),'nom'),'type_releve'=>['COMPLET','ANNEE','SEMESTRE','MODULE'],'semestre'=>['S1','S2'],'filiere'=>filiere_options()];
             if($type['code']==='NOTES' && ($posted['type_releve']??'')==='MODULE') {
                 $options['nom_module']=[];
                 foreach($this->demandes->modules((int)$student['id_etudiant']) as $module) {
