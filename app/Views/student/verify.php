@@ -3,7 +3,7 @@
     <div class="verify-card">
         <span class="icon-box"><?=icon($page==='verify'?'shield':'file')?></span>
         <span class="eyebrow"><?=$page==='verify'?'IDENTIFICATION':'ESPACE ÉTUDIANT'?></span>
-        <h1><?=e($page==='verify'?'Saisis tes informations personnelles':$title)?>.</h1>
+        <h1><?=e($page==='verify'?'Saisissez vos informations personnelles':$title)?>.</h1>
         <?php if($page==='verify'):?>
             
             <div data-identity-feedback aria-live="polite"><?php if($error):?><div class="alert error" role="alert" data-identity-error><?=e($error)?></div><?php endif;?></div>

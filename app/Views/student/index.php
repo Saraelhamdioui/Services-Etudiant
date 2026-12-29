@@ -24,11 +24,7 @@
                         </div>
                     </div>
                 <?php endif; ?>
-                <div class="student-flow" aria-label="Progression de votre démarche">
-                    <span class="flow-step is-current" data-step="identity"><b><?=icon('users')?></b> Identification</span>
-                    <span class="flow-connector" aria-hidden="true"></span>
-                    <span class="flow-step" data-step="action"><b><?=icon('file')?></b> Démarches</span>
-                </div>
+
                 <div data-identity-panel>
                     <?php $page='verify'; require __DIR__.'/verify.php'; ?>
                 </div>

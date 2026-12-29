@@ -7,14 +7,14 @@ $chartStatusLabels=['EN_ATTENTE'=>'En attente','ACCEPTEE'=>'Acceptée','REFUSEE'
 $chartStatusColors=['EN_ATTENTE'=>'#2f7e9b','ACCEPTEE'=>'#e89b67','REFUSEE'=>'#171a2b','TRAITEE'=>'#65aeb4'];
 $chartStatusCounts=[];
 foreach($chartStatusLabels as $key=>$label) $chartStatusCounts[$key]=0;
-foreach($chartStatus as $row) {
+foreach(($chartStatus ?? []) as $row) {
     $key=(string)$row['statut'];
     if(array_key_exists($key,$chartStatusCounts)) $chartStatusCounts[$key]=(int)$row['total'];
 }
 $chartStatusTotal=array_sum($chartStatusCounts);
 $chartTypesData=[];
-foreach($chartTypes as $row) $chartTypesData[]=['type'=>(string)$row['type'],'total'=>(int)$row['total']];
-$chartTypesMax=max(1,...array_column($chartTypesData,'total'));
+foreach(($chartTypes ?? []) as $row) $chartTypesData[]=['type'=>(string)$row['type'],'total'=>(int)$row['total']];
+$chartTypesMax=max([1,...array_column($chartTypesData,'total')]);
 $wrapChartLabel=function(string $text,int $max=19):array {
     $words=preg_split('/\s+/u',trim($text)) ?: [];
     $lines=[];$line='';
@@ -34,7 +34,25 @@ $wrapChartLabel=function(string $text,int $max=19):array {
 };
 ?>
 <div class="workspace"><aside class="sidebar"><div class="sidebar-label">ESPACE <?= $admin?'ADMINISTRATION':'AGENT'?></div><div class="service-label"><span class="icon-box"><?=icon($admin?'shield':'grid')?></span><span><b><?=e($admin?'SuperAdmin':$user['service'])?></b><small><?=e($admin?'Supervision globale':'Service administratif')?></small></span></div><nav aria-label="Menu de l’espace"><a class="side-link" href="<?=url()?>"><?=icon('home')?> Accueil</a><?php foreach($menus as $key=>$item):?><a class="side-link <?=$section===$key?'active':''?>" href="<?=url($prefix.($key==='dashboard'?'':'-'.$key))?>" <?=$section===$key?'aria-current="page"':''?>><?=icon($item[0])?> <?=e($item[1])?></a><?php endforeach;?></nav><div class="sidebar-end"><div class="profile"><span class="avatar"><?=e(strtoupper(substr($user['prenom'],0,1).substr($user['nom'],0,1)))?></span><span><b><?=e($user['login']==='admin'?'Administration':$user['prenom'].' '.$user['nom'])?></b><small><?=e($user['login'])?></small></span></div><form method="post" action="<?=url('logout')?>"><?=csrf_field()?><button class="btn secondary full" type="submit">Se déconnecter</button></form></div></aside>
-<section class="workspace-main"><div class="workspace-heading"><div><span class="eyebrow">ESPACE INTERNE / <?=e($title)?></span><h1><?=e($title)?></h1><p><?=e($admin?'Vue globale des services administratifs.':'Service '.$user['service'])?></p></div></div>
+<section class="workspace-main"><div class="workspace-heading">
+    <div>
+        <?php
+        $headingTitle = match($title) {
+            'Supervision des demandes' => 'Demandes',
+            'Supervision des réclamations' => 'Réclamations',
+            'Historique des décisions' => 'Historique',
+            default => $title
+        };
+        ?>
+        <p class="agent-breadcrumb">
+            <span>Personnel administratif</span>
+            <span aria-hidden="true">/</span>
+            <span><?=e($headingTitle)?></span>
+        </p>
+        <h1><?=e($headingTitle)?></h1>
+        <p class="agent-service-caption"><?=e($admin?'Administration':'Service '.$user['service'])?></p>
+    </div>
+</div>
 <?php if(!empty($adminView)):?><?php require __DIR__.'/../admin/'.$adminView.'.php';?>
 <?php elseif($section==='dashboard'):?>
 <div class="dashboard-banner"><div><span class="eyebrow light">VOTRE ESPACE DE TRAVAIL</span><h2><?=e($admin?'Bienvenue dans votre espace d’administration.':'Bienvenue dans votre espace '.$user['service'].'.')?></h2><p>Retrouvez les indicateurs de <?=e($admin?'l’ensemble des services':'votre service')?>.</p></div><span class="banner-symbol"><?=icon('grid')?></span></div>
