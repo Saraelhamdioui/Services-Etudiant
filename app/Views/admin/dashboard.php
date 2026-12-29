@@ -26,7 +26,7 @@ foreach ($services as $serviceRow) {
 }
 $maxRec = max(1, (int)($rec['total'] ?? 0));
 ?>
-<style>
+<style nonce="<?=e($GLOBALS['cspNonce'] ?? '')?>">
 /* Styles du tableau de bord uniquement : aucun autre écran n'est modifié. */
 .admin-dashboard{--dash-ink:#1d3043;--dash-muted:#718092;--dash-line:#e7ebef;--dash-paper:#fff;--dash-bg:#f5f7fa;--dash-teal:#26766f;color:var(--dash-ink);display:grid;gap:22px}
 .admin-dashboard *{box-sizing:border-box}
@@ -105,20 +105,139 @@ $maxRec = max(1, (int)($rec['total'] ?? 0));
 @media(max-width:1150px){.admin-dashboard .dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.admin-dashboard .dash-grid{grid-template-columns:1fr}.admin-dashboard .dash-secondary-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.admin-dashboard{gap:15px}.admin-dashboard .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-dashboard .dash-kpi{padding:13px}.admin-dashboard .dash-kpi strong{font-size:27px}.admin-dashboard .dash-card{padding:15px}.admin-dashboard .dash-donut-layout{flex-direction:column;align-items:center}.admin-dashboard .dash-legend{width:100%}.admin-dashboard .dash-bar-row{grid-template-columns:88px minmax(35px,1fr) 28px;gap:7px}.admin-dashboard .dash-secondary-kpis{gap:8px}.admin-dashboard .dash-hero{padding:21px}.admin-dashboard .dash-intro{align-items:flex-start}}
+.admin-dashboard .dash-stacked-list {
+    display: grid;
+    gap: 19px;
+}
+
+.admin-dashboard .dash-stacked-item {
+    display: grid;
+    gap: 8px;
+}
+
+.admin-dashboard .dash-stacked-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-dashboard .dash-stacked-heading strong {
+    color: #263d51;
+    font-size: 12px;
+}
+
+.admin-dashboard .dash-stacked-heading small {
+    color: #84909c;
+    font-size: 11px;
+}
+
+.admin-dashboard .dash-stacked-track {
+    display: flex;
+    width: 100%;
+    height: 13px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #eef1f4;
+}
+
+.admin-dashboard .dash-stacked-segment {
+    height: 100%;
+    min-width: 0;
+    transition: width .35s ease;
+}
+
+.admin-dashboard .dash-stacked-segment:first-child {
+    border-radius: 20px 0 0 20px;
+}
+
+.admin-dashboard .dash-stacked-segment:last-child {
+    border-radius: 0 20px 20px 0;
+}
+
+.admin-dashboard .dash-stacked-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 14px;
+    color: #8994a0;
+    font-size: 10px;
+}
+
+.admin-dashboard .dash-stacked-values b {
+    color: #536477;
+    font-weight: 700;
+}
+
+.admin-dashboard .dash-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid #edf0f3;
+}
+
+.admin-dashboard .dash-chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #718092;
+    font-size: 11px;
+}
+
+.admin-dashboard .dash-hero {
+    background: linear-gradient(90deg, rgba(25,45,64,.94), rgba(25,45,64,.70) 50%, rgba(25,45,64,.15)), url('/assets/ensa-campus.jpg') center 45% / cover no-repeat;
+}
+.admin-dashboard .dash-hero::after {
+    display: none;
+}
+.admin-dashboard .service-graphs {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+}
+.admin-dashboard .service-graph-card {
+    padding:24px;
+}
+.admin-dashboard .service-graph-scroll {
+    overflow-x:auto;
+}
+.admin-dashboard .service-graph-svg {
+    display:block;
+    width:100%;
+    min-width:320px;
+    height:auto;
+}
+.service-graph-svg .sg-axis {
+    font:11px "Segoe UI",Arial,sans-serif;
+    fill:#80766a;
+}
+.service-graph-svg .sg-label {
+    font:600 12px "Segoe UI",Arial,sans-serif;
+    fill:#34414b;
+}
+.service-graph-svg .sg-value {
+    font:600 15px "Segoe UI",Arial,sans-serif;
+    fill:#203247;
+}
+.service-graph-svg a:hover rect {
+    opacity:.80;
+}
+.service-graph-svg rect {
+    transition:opacity .18s ease;
+}
+@media(max-width:1050px) {
+    .admin-dashboard .service-graphs {
+        grid-template-columns:1fr;
+    }
+}
 </style>
 
 <div class="admin-dashboard">
-    <section class="dash-intro">
-        <div>
-            <p class="dash-kicker">Espace de pilotage · ENSA Services</p>
-            <h1 class="dash-title">Tableau de bord</h1>
-            <p class="dash-subtitle">Une vue claire et synthétique de l’activité de vos services.</p>
-        </div>
-        <div class="dash-date"><?=e(date('d/m/Y'))?> <span aria-hidden="true">·</span> Vue générale</div>
-    </section>
+
 
     <section class="dash-hero">
-        <h2>Bienvenue dans votre administration.</h2>
+        <h2>Bienvenue dans votre<br><em>administration.</em></h2>
         <p>Suivez les demandes, les réclamations et l’activité des équipes depuis un espace de supervision centralisé.</p>
     </section>
 
@@ -138,7 +257,7 @@ $maxRec = max(1, (int)($rec['total'] ?? 0));
         <a class="dash-kpi dash-kpi-link <?=e($classes[$i])?>" href="<?=e($href)?>">
             <span class="dash-kpi-top"><span><?=e($k[1])?></span><span class="dash-kpi-icon"><?=icon($k[3])?></span></span>
             <strong><?=e((int)($totals[$k[0]] ?? 0))?></strong>
-            <small><?=e($k[2])?> · Voir les dossiers</small>
+            <small>Consulter <?=icon('arrow')?></small>
         </a>
         <?php endforeach; ?>
     </section>
@@ -189,33 +308,109 @@ $maxRec = max(1, (int)($rec['total'] ?? 0));
         </article>
     </section>
 
-    <section class="dash-card">
-        <div class="dash-section-head"><div><h2>Activité par service</h2><p>Comparaison du volume des demandes par service</p></div><a class="dash-link" href="<?=e(U::link('admin-demandes'))?>">Toutes les demandes →</a></div>
-        <?php if (!$services): ?>
-            <div class="dash-empty">Aucun service à afficher pour le moment.</div>
-        <?php else: ?>
-            <div class="dash-service-list">
-                <?php foreach ($services as $r):
-                    $serviceTotal = max(0, (int)($r['total'] ?? 0));
-                    $serviceWidth = min(100, $serviceTotal / $maxService * 100);
-                ?>
-                <div class="dash-service-item">
-                    <div class="dash-service-top">
-                        <a href="<?=e(U::link('admin-demandes',['service'=>$r['id_service']]))?>"><?=e($r['nom'])?></a>
-                        <strong><?=e($serviceTotal)?> demande(s)</strong>
-                    </div>
-                    <div class="dash-track"><div class="dash-fill" style="width:<?=e(number_format($serviceWidth,2,'.',''))?>%"></div></div>
-                    <div class="dash-service-meta">
-                        <span><?=e((int)($r['en_attente'] ?? 0))?> en attente</span>
-                        <span><?=e((int)($r['acceptees'] ?? 0))?> acceptées</span>
-                        <span><?=e((int)($r['refusees'] ?? 0))?> refusées</span>
-                        <span><?=e((int)($r['traitees'] ?? 0))?> traitées</span>
-                    </div>
-                </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-    </section>
+    <section class="dash-grid service-graphs">
+<?php
+$chartRows = array_values($services ?? []);
+$chartLimit = 4;
+foreach ($chartRows as $r) {
+    $chartLimit = max($chartLimit, (int)ceil((int)$r['total']/4)*4);
+}
+$chartWidth = max(440, count($chartRows)*135+60);
+$left = 40;
+$bottom = 195;
+$height = 160;
+$slot = ($chartWidth-$left-20)/max(1,count($chartRows));
+$barWidth = min(64,$slot*.46);
+
+foreach (['total'=>'Activité par service','status'=>'Répartition par statut'] as $mode=>$heading):
+?>
+<article class="dash-card service-graph-card">
+    <div class="dash-section-head">
+        <h2><?=e($heading)?></h2>
+        <?php if($mode==='total'):?>
+            <a class="dash-link" href="<?=e(U::link('admin-demandes'))?>">Toutes les demandes &rarr;</a>
+        <?php endif;?>
+    </div>
+
+    <?php if(!$chartRows):?>
+        <div class="dash-empty">Aucune demande disponible.</div>
+    <?php else:?>
+    <div class="service-graph-scroll">
+        <svg class="service-graph-svg"
+             viewBox="0 0 <?=e($chartWidth)?> 235"
+             role="group" aria-label="<?=e($heading)?>">
+
+            <?php for($i=0;$i<=4;$i++):
+                $gy=$bottom-$height*$i/4;
+            ?>
+                <line x1="<?=$left?>" y1="<?=$gy?>"
+                      x2="<?=$chartWidth-12?>" y2="<?=$gy?>"
+                      stroke="#ded7ca" stroke-dasharray="3 4"/>
+                <text x="28" y="<?=$gy+4?>"
+                      text-anchor="end" class="sg-axis">
+                    <?=e($chartLimit*$i/4)?>
+                </text>
+            <?php endfor;?>
+
+            <?php foreach($chartRows as $i=>$r):
+                $x=$left+$slot*$i+$slot/2;
+                $total=(int)$r['total'];
+                $bh=$total/$chartLimit*$height;
+                $y=$bottom-$bh;
+            ?>
+                <a href="<?=e(U::link('admin-demandes',['service'=>$r['id_service']]))?>">
+                    <?php if($mode==='total'):?>
+                        <rect x="<?=e($x-$barWidth/2)?>"
+                              y="<?=e($y)?>"
+                              width="<?=e($barWidth)?>"
+                              height="<?=e($bh)?>"
+                              rx="5" fill="#30475c">
+                            <title><?=e($r['nom'])?> : <?=e($total)?> demandes</title>
+                        </rect>
+                    <?php else:
+                        $pos=$bottom;
+                        foreach($demandeParts as $part):
+                            $value=(int)($r[$part['key']]??0);
+                            $sh=$value/$chartLimit*$height;
+                            $pos-=$sh;
+                            if($value<=0)continue;
+                    ?>
+                        <rect x="<?=e($x-$barWidth/2)?>"
+                              y="<?=e($pos)?>"
+                              width="<?=e($barWidth)?>"
+                              height="<?=e($sh)?>"
+                              fill="<?=e($part['color'])?>">
+                            <title><?=e($r['nom'])?> : <?=e($part['label'])?>, <?=e($value)?></title>
+                        </rect>
+                    <?php endforeach; endif;?>
+
+                    <text x="<?=e($x)?>" y="<?=e($y-9)?>"
+                          text-anchor="middle" class="sg-value">
+                        <?=e($total)?>
+                    </text>
+                    <text x="<?=e($x)?>" y="218"
+                          text-anchor="middle" class="sg-label">
+                        <?=e($r['nom'])?>
+                    </text>
+                </a>
+            <?php endforeach;?>
+        </svg>
+    </div>
+
+    <?php if($mode==='status'):?>
+        <div class="dash-chart-legend">
+            <?php foreach($demandeParts as $part):?>
+                <span>
+                    <i class="dash-dot" style="background:<?=e($part['color'])?>"></i>
+                    <?=e($part['label'])?>
+                </span>
+            <?php endforeach;?>
+        </div>
+    <?php endif;?>
+    <?php endif;?>
+</article>
+<?php endforeach;?>
+</section>
 
     <section class="dash-card">
         <div class="dash-section-head"><div><h2>Vue détaillée par service</h2><p>Effectifs, demandes et réclamations ouvertes</p></div></div>

@@ -105,3 +105,267 @@ input[aria-invalid=true]{border-color:#d9776f!important;background:#fff8f7!impor
 /* Formulaires de demandes enrichis */
 .request-fields{gap:16px;margin-top:14px}.request-field{min-width:0}.request-field label{display:block;font-size:12px;font-weight:700;color:#405762;margin:0 0 7px}.request-field input,.request-field select,.request-field textarea{display:block;width:100%;min-height:44px;border:1px solid #d7e0e4;border-radius:9px;background:#fff;padding:10px 12px;color:var(--ink);font:inherit;font-size:13px;transition:border-color .15s,box-shadow .15s}.request-field textarea{min-height:105px;resize:vertical}.request-field input:focus,.request-field select:focus,.request-field textarea:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px #b5ded755}.request-field input[readonly]{background:#f3f6f7;color:#526771}.field-wide{grid-column:1/-1}.request-field[hidden]{display:none!important}
 .topbar .home-reset{appearance:none;background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}.topbar .home-reset:hover{color:var(--teal)}.topbar .home-reset:focus-visible{outline:2px solid currentColor;outline-offset:5px;border-radius:3px}
+
+/* ENSA-COHERENT-THEME */
+
+body:is(.portal-admin,.portal-agent,.portal-login,.portal-public) {
+    --paper:#f3f0e8;
+    --surface:#faf7ef;
+    --agent-surface:#faf7ef;
+    --navy:#203247;
+    --ink:#233447;
+    --muted:#676760;
+    --line:#ddd7ca;
+    --walnut:#805735;
+    background-color:#f3f0e8;
+    font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+
+body:is(.portal-admin,.portal-agent,.portal-login,.portal-public) :is(.topbar,.footer) {
+    background:#faf7ef;
+    border-color:#ddd7ca;
+}
+
+body:is(.portal-admin,.portal-agent) :is(.workspace,.workspace-main) {
+    background-color:#f3f0e8;
+}
+
+body:is(.portal-admin,.portal-agent) .sidebar {
+    background:#f8f5ee;
+    border-color:#ddd7ca;
+}
+
+body:is(.portal-admin,.portal-agent) :is(.table-card,.panel,.filters,.stat,.agent-chart-card) {
+    background:#faf7ef;
+    border:1px solid #ddd7ca;
+    border-radius:11px;
+    box-shadow:0 2px 8px #59452f07;
+}
+
+body:is(.portal-admin,.portal-agent) :is(.table-heading h2,.panel h2,.agent-chart-card h2,.account-intro h2) {
+    font:400 22px/1.3 Georgia,"Times New Roman",serif;
+    color:#203247;
+    letter-spacing:-.25px;
+}
+
+body:is(.portal-admin,.portal-agent) thead {
+    background:#ede8dc;
+}
+
+body:is(.portal-admin,.portal-agent) th {
+    color:#6c6153;
+}
+
+body:is(.portal-admin,.portal-agent) td {
+    border-color:#e4ded1;
+}
+
+body:is(.portal-admin,.portal-agent) tbody tr:hover {
+    background:#f0eadd;
+}
+
+body.portal-admin .admin-dashboard {
+    --dash-paper:#faf7ef;
+    --dash-line:#ddd7ca;
+    --dash-muted:#676760;
+    --dash-ink:#203247;
+    gap:22px;
+}
+
+body.portal-admin .admin-dashboard :is(.dash-card,.dash-kpi,.dash-secondary) {
+    background:#faf7ef;
+    border:1px solid #ddd7ca;
+    border-radius:11px;
+    box-shadow:0 2px 8px #59452f07;
+}
+
+body.portal-admin .admin-dashboard .dash-kpi-top {
+    justify-content:flex-end;
+    flex-direction:row-reverse;
+    font-size:12px;
+    font-weight:600;
+    color:#615d56;
+}
+
+body.portal-admin .admin-dashboard .dash-kpi strong {
+    font:400 37px/1 Georgia,"Times New Roman",serif;
+    color:#203247;
+    margin:16px 0 13px;
+}
+
+body.portal-admin .admin-dashboard .dash-kpi small {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-top:1px solid #e4ded1;
+    padding-top:10px;
+    color:#805735;
+    font-weight:650;
+}
+
+body.portal-admin .admin-dashboard .dash-kpi small svg {
+    width:14px;
+    height:14px;
+}
+
+body.portal-admin .admin-dashboard .dash-secondary strong {
+    font:400 30px/1.2 Georgia,"Times New Roman",serif;
+}
+
+body.portal-admin .admin-dashboard .dash-section-head h2 {
+    font:400 22px/1.3 Georgia,"Times New Roman",serif;
+    color:#203247;
+}
+
+body.portal-admin .admin-dashboard :is(.dash-section-head p,.dash-secondary span,.dash-legend-row,.dash-bar-label,.dash-service-meta,.dash-stacked-values,.dash-chart-note,.dash-chart-legend span) {
+    color:#676760;
+}
+
+body.portal-admin .admin-dashboard .dash-donut::after {
+    background:#faf7ef;
+}
+
+body.portal-admin .admin-dashboard .dash-donut-center strong {
+    font:400 32px/1 Georgia,"Times New Roman",serif;
+}
+
+body.portal-admin .admin-dashboard :is(.dash-track,.dash-stacked-track) {
+    background:#e5dfd2;
+}
+
+body.portal-admin .admin-dashboard .dash-fill {
+    background:#30475c;
+}
+
+body.portal-admin .admin-dashboard .dash-table-wrap th {
+    background:#ede8dc;
+    color:#6c6153;
+}
+
+body.portal-admin .admin-dashboard .dash-table-wrap td {
+    color:#34414b;
+    border-color:#e4ded1;
+}
+
+body.portal-admin .admin-dashboard .dash-table-wrap tbody tr:hover {
+    background:#f0eadd;
+}
+
+body.portal-admin .admin-dashboard .dash-hero,
+body.portal-agent .workspace-main .agent-welcome {
+    min-height:190px;
+    padding:29px 32px;
+    border-radius:13px;
+    box-shadow:none;
+    background:linear-gradient(90deg,#203247 0%,#203247 30%,#203247df 48%,#20324785 72%,#20324718 100%),url('/assets/ensa-campus.jpg') center 49% / cover no-repeat;
+}
+
+body.portal-admin .admin-dashboard .dash-hero {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+}
+
+body.portal-admin .admin-dashboard .dash-hero::after {
+    display:none;
+}
+
+body.portal-admin .admin-dashboard .dash-hero h2,
+body.portal-agent .workspace-main .agent-welcome h2 {
+    font:400 clamp(29px,3vw,42px)/1.13 Georgia,"Times New Roman",serif;
+    color:#fffdf7;
+    letter-spacing:-.65px;
+}
+
+body.portal-admin .admin-dashboard .dash-hero em {
+    color:#e6bc8b;
+    font-weight:400;
+}
+
+body.portal-agent .agent-chart-legend .agent-dot-en_attente {
+    background:#d69a38;
+}
+
+body.portal-agent .agent-chart-legend .agent-dot-acceptee {
+    background:#39866e;
+}
+
+body.portal-agent .agent-chart-legend .agent-dot-refusee {
+    background:#c66b61;
+}
+
+body.portal-agent .agent-donut-total {
+    font:400 32px Georgia,"Times New Roman",serif;
+    fill:#203247;
+}
+
+body.portal-login .auth-form,
+body.portal-public :is(.portal-sheet,.verify-card,.request-card) {
+    background:#faf7ef;
+}
+
+@media(max-width:620px) {
+    body.portal-admin .admin-dashboard .dash-hero,
+    body.portal-agent .workspace-main .agent-welcome {
+        padding:23px 19px;
+        min-height:180px;
+    }
+    body.portal-admin .admin-dashboard .dash-kpi strong {
+        font-size:30px;
+    }
+}
+
+/* END ENSA-COHERENT-THEME */
+
+/* ENSA-BACK-TO-TOP */
+.back-to-top {
+    position:fixed;
+    bottom:26px;
+    right:26px;
+    z-index:1000;
+    width:48px;
+    height:48px;
+    display:grid;
+    place-items:center;
+    border:1px solid #405368;
+    border-radius:11px;
+    background:#203247;
+    color:#faf7ef;
+    box-shadow:0 4px 16px #20324726;
+    cursor:pointer;
+    transition:background .2s,transform .2s;
+}
+.back-to-top:hover {
+    background:#805735;
+    transform:translateY(-3px);
+}
+.back-to-top[hidden] {
+    display:none!important;
+}
+
+/* ENSA-UNIFIED-HEADING */
+body:is(.portal-admin,.portal-agent) .workspace-heading .agent-breadcrumb {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    font-size:11px;
+    font-weight:650;
+    color:#786b59;
+    margin:0 0 10px;
+}
+body:is(.portal-admin,.portal-agent) .agent-breadcrumb span:last-child {
+    color:#203247;
+}
+body:is(.portal-admin,.portal-agent) .workspace-heading h1 {
+    font:400 clamp(33px,3.5vw,48px)/1.12 Georgia,"Times New Roman",serif;
+    letter-spacing:-1.1px;
+    margin:4px 0 6px;
+    color:#203247;
+}
+body:is(.portal-admin,.portal-agent) .workspace-heading .agent-service-caption {
+    margin:0;
+    font-size:13px;
+    color:#756f65;
+}

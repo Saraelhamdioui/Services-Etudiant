@@ -157,3 +157,25 @@ window.addEventListener('pageshow', () => {
   const submit = document.querySelector('[data-request-form] [data-submit]');
   if (submit) { submit.disabled = false; submit.removeAttribute('aria-busy'); }
 });
+
+// ENSA-BACK-TO-TOP
+(() => {
+    const button = document.getElementById('back-to-top');
+    if (!button) return;
+
+    const update = () => {
+        button.hidden = window.scrollY < 400;
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+
+    button.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? 'instant' : 'smooth'
+        });
+    });
+
+    update();
+})();
