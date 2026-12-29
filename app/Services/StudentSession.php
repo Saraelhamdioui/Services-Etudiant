@@ -21,7 +21,7 @@ final class StudentSession {
             'nom' => $student['nom'],
             'identity_stamp' => self::stamp($student),
         ];
-        $_SESSION['student_greeting_until'] = time() + 900;
+        $_SESSION['student_greeting_until'] = time() + 3600;
     }
 
     public static function stamp(array $student): string {
