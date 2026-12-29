@@ -40,11 +40,65 @@ final class ComplementController {
   }
   view('student/reclamation-form',['title'=>'Déposer une réclamation','student'=>$s,'requests'=>$requests,'error'=>$error,'selectedType'=>$type,'old'=>$old]);
  }
- private function studentList(array $s):void {
-  $type=$this->selectedType(); $params=[(int)$s['id_etudiant']]; if($type)$params[]=$type;
-  $rows=$this->db->all('SELECT r.*,d.id_demande,t.libelle AS document,rr.texte_reponse,rr.date_reponse FROM reclamations r JOIN demandes d ON d.id_demande=r.id_demande JOIN types_documents t ON t.id_type_document=d.id_type_document LEFT JOIN reponses_reclamations rr ON rr.id_reclamation=r.id_reclamation WHERE d.id_etudiant=?'.($type?' AND d.id_type_document=?':'').' ORDER BY r.date_depot DESC',$params);
-  view('student/reclamations',['title'=>'Suivi de mes réclamations','student'=>$s,'rows'=>$rows,'selectedType'=>$type]);
- }
+private function studentList(array $s):void {
+    $raw = $_GET['reference'] ?? '';
+    $reference = is_string($raw) ? strtoupper(trim($raw)) : '';
+
+    $row = null;
+    $error = '';
+
+    if ($reference !== '' || !is_string($raw)) {
+
+        // Vérification du format REC-1, REC-2, etc.
+        if (
+            !preg_match('/^REC-(\d{1,10})$/D', $reference, $parts)
+            || (float)$parts[1] > 2147483647
+            || (int)$parts[1] < 1
+        ) {
+            $error = 'Saisissez une référence valide (ex. REC-1).';
+
+        } else {
+
+            // Rechercher uniquement la réclamation de l'étudiant connecté.
+            $candidate = $this->db->all(
+                'SELECT
+                    r.*,
+                    d.id_demande,
+                    t.libelle AS document,
+                    rr.texte_reponse,
+                    rr.date_reponse
+                 FROM reclamations r
+                 JOIN demandes d
+                    ON d.id_demande = r.id_demande
+                 JOIN types_documents t
+                    ON t.id_type_document = d.id_type_document
+                 LEFT JOIN reponses_reclamations rr
+                    ON rr.id_reclamation = r.id_reclamation
+                 WHERE r.id_reclamation = ?
+                   AND d.id_etudiant = ?',
+                [
+                    (int)$parts[1],
+                    (int)$s['id_etudiant']
+                ]
+            )[0] ?? null;
+
+            if ($candidate) {
+                $row = $candidate;
+            } else {
+                $error = 'Aucune réclamation ne correspond à cette référence. Vérifiez le code reçu par e-mail.';
+            }
+        }
+    }
+
+    view('student/reclamations', [
+        'title' => 'Suivre une réclamation',
+        'student' => $s,
+        'reference' => $reference,
+        'row' => $row,
+        'error' => $error
+    ]);
+}
+
  private function studentRequests(array $s):void {
   $raw=$_GET['reference']??'';
   $reference=is_string($raw)?strtoupper(trim($raw)):'';
